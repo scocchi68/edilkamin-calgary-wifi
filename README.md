@@ -159,7 +159,8 @@ In [`nas/`](nas/) con guida [`nas/README.md`](nas/README.md):
 - La dashboard NAS non ha login: esporla solo sulla rete locale (o protetta da reverse proxy con autenticazione).
 - Il codice del firmware della scheda (ATmega64) **non è leggibile** via seriale (lock bit attivi); il progetto non distribuisce firmware Edilkamin.
 
-## Crediti e licenza
+## Ringraziamenti e licenza
 
-- Informazioni e verifiche sul campo condivise dalla community (in particolare stufapellet.forumcommunity.net, utenti Dr. ToM / Torsten e altri) e manualistica Edilkamin.
+- **Un ringraziamento particolare a Dr. ToM (Torsten)** per il prezioso aiuto e le informazioni condivise: conferma del pinout della presa SERIALE (pin 1 = RxD, 5 = TxD, 6 = GND), comandi di esempio verificati sulla sua LX-64-HYDRO e supporto nella comprensione del protocollo Omnicard.
+- Informazioni e verifiche sul campo condivise dalla community di stufapellet.forumcommunity.net e manualistica Edilkamin.
 - Codice del progetto: licenza **MIT** (vedi [`LICENSE`](LICENSE)). Marchi e nomi citati appartengono ai rispettivi proprietari.
