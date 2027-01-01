@@ -226,6 +226,12 @@ html.embed .diagram-wrap{border-radius:14px}
 <div id="msg"></div>
 
 <main id="pan">
+<div id="forzaBar" style="display:none;justify-content:flex-end;margin:0 0 8px">
+  <button id="btnForzaOff" type="button" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid #2b3b4f;background:#101b28;color:#e6eef7;font:600 13px system-ui,sans-serif;cursor:pointer">
+    <span id="forzaDot" style="width:8px;height:8px;border-radius:50%;background:#6f8094"></span>
+    <span id="forzaTxt">Forza spegnimento</span>
+  </button>
+</div>
   <div class="diagram-wrap">
 <svg id="boiler" class="off" viewBox="0 0 1120 700" role="img" aria-label="Spaccato caldaia Calgary">
   <defs>
@@ -1516,6 +1522,79 @@ async function load() {
   } catch (e) { msg('data.json non raggiungibile: ' + e, true); }
 }
 load(); setInterval(load, 15000);
+
+/* ---- Forza spegnimento caldaia (visibile se la pagina e' servita da Home Assistant) ---- */
+function haToken() {
+  try {
+    var raw = localStorage.getItem('hassTokens') || sessionStorage.getItem('hassTokens');
+    if (raw) { var t = JSON.parse(raw); if (t && t.access_token) return t.access_token; }
+  } catch (e) {}
+  try {
+    var own = localStorage.getItem('ha_token') || localStorage.getItem('ha_token_bak');
+    if (own) return own;
+  } catch (e) {}
+  return null;
+}
+var forzaOn = false, forzaBusy = false, forzaOk = false;
+function renderForza() {
+  var bar = document.getElementById('forzaBar');
+  if (!bar) return;
+  bar.style.display = forzaOk ? 'flex' : 'none';
+  var b = document.getElementById('btnForzaOff');
+  var t = document.getElementById('forzaTxt');
+  var d = document.getElementById('forzaDot');
+  if (!b || !t || !d) return;
+  if (forzaOn) {
+    b.style.borderColor = 'rgba(255,122,122,.75)';
+    b.style.background = 'rgba(255,90,90,.16)';
+    b.style.color = '#ffd0cc';
+    t.textContent = 'Forza spegnimento ATTIVA · clic per riattivare';
+    d.style.background = '#ff7a7a';
+    d.style.boxShadow = '0 0 8px rgba(255,122,122,.8)';
+  } else {
+    b.style.borderColor = '#2b3b4f';
+    b.style.background = '#101b28';
+    b.style.color = '#e6eef7';
+    t.textContent = 'Forza spegnimento';
+    d.style.background = '#6f8094';
+    d.style.boxShadow = 'none';
+  }
+}
+async function updateForza() {
+  var tok = haToken();
+  if (!tok) { forzaOk = false; renderForza(); return; }
+  try {
+    var r = await fetch('/api/states/switch.forza_spegnimento', { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + tok } });
+    if (!r.ok) { forzaOk = false; renderForza(); return; }
+    var j = await r.json();
+    forzaOn = (j.state === 'on');
+    forzaOk = true;
+  } catch (e) { forzaOk = false; }
+  renderForza();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  var b = document.getElementById('btnForzaOff');
+  if (!b) return;
+  b.addEventListener('click', async function () {
+    if (forzaBusy) return;
+    var tok = haToken();
+    if (!tok) { forzaOk = false; renderForza(); return; }
+    forzaBusy = true;
+    try {
+      var svc = forzaOn ? 'turn_off' : 'turn_on';
+      var r = await fetch('/api/services/switch/' + svc, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entity_id: 'switch.forza_spegnimento' })
+      });
+      if (r.ok) { forzaOn = !forzaOn; renderForza(); }
+      setTimeout(updateForza, 1200);
+    } catch (e) {}
+    forzaBusy = false;
+  });
+});
+updateForza();
+setInterval(updateForza, 10000);
 </script>
 </body>
 </html>
