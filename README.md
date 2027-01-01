@@ -9,6 +9,19 @@ Progetto **non ufficiale** per leggere e comandare una caldaia a pellet **Edilka
 
 > ⚠️ **Attenzione**: sulla scheda c'è tensione di rete 230 V. Tutte le modifiche sono a proprio rischio; la garanzia può decadere. Non scollegare mai termocoppia, pressostato o termostati di sicurezza. Questo progetto **non è affiliato** con Edilkamin o LINX e non contiene firmware o software proprietari.
 
+## ⚠️ Esclusione di responsabilità (liability disclaimer)
+
+Questo repository è fornito **"così com'è" (AS IS), senza alcuna garanzia**, espressa o implicita (vedi [`LICENSE`](LICENSE), licenza MIT).
+
+**L'uso del codice, della documentazione, degli schemi, dei comandi e delle procedure è completamente a carico e sotto la responsabilità esclusiva di chi lo utilizza.** L'autore e i contributori **non si assumono alcuna responsabilità** per **danni a cose o a persone**, incendi, perdite, malfunzionamenti, invalidazione della garanzia, costi o conseguenze di qualsiasi natura derivanti dall'uso, dal cattivo uso o dall'abuso di questo repository — inclusi, a titolo di esempio: la scrittura di parametri EEPROM o di combustione, gli interventi su impianti elettrici e idraulici, la manipolazione di tensioni di rete 230 V, il comando a distanza della caldaia o l'uso di informazioni non verificate.
+
+- Lavorare sulla scheda solo con la caldaia **scollegata dalla rete elettrica**; per il solo collegamento seriale rispettare l'isolamento (USB isolata o PC a batteria).
+- Le modifiche ai parametri di combustione (pellet, aria, Pascal, Temp Test, ecc.) vanno effettuate **solo da personale qualificato e con analizzatore fumi**: valori errati possono essere pericolosi.
+- Rispettare il manuale del costruttore, le norme vigenti e la garanzia: ogni intervento non autorizzato può invalidarla.
+- Chi utilizza questo progetto si assume **ogni rischio e responsabilità** per la sicurezza propria, di terzi e dei beni.
+
+*This project is provided "as is" without warranty of any kind. The user is solely responsible for any use of this repository; the author and contributors accept no liability for any damage to property or persons, fire, loss, injury, warranty voiding or other consequences.*
+
 ## Come funziona
 
 ```
