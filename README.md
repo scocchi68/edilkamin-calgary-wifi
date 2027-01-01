@@ -111,6 +111,7 @@ In [`nas/`](nas/) con guida [`nas/README.md`](nas/README.md):
 - **Pulsante ▶ Anteprima**: simula P1 (senza toccare la caldaia reale) per vedere le animazioni.
 - **Scheda Parametri** separata: tabella completa con modifica inline (flag ON/OFF direttamente dalla pagina, con conferma; la scrittura passa da HA e mantiene backup/log/verifica).
 - **Storico** mandata/set in `storico.csv` + grafico; snapshot `data.json` aggiornato ogni minuto dal NAS via cron.
+- **Versione tablet in HA** (`/local/caldaia/index.html?embed=1`, sorgente in `ha/www/caldaia/`): solo spaccato caldaia + cronotermostati ECHO BUS + storico mandata, senza *Dati dalla scheda* né tab Parametri, incorporabile nel pannello tablet.
 - Card di esempio per un portale locale in `nas/portal-card.html`.
 
 ## Strumenti per PC (`tools/`)

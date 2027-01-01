@@ -189,7 +189,12 @@ th.k1{width:24%} th.k2{width:22%} th.k3{width:54%}
 #msg.on{display:block}
 #msg.err{background:rgba(255,122,122,.12);border-color:rgba(255,122,122,.4);color:#ffc4c0}
 .hidden{display:none!important}
+/* modalita' embed per tablet (?embed=1): solo spaccato + cronotermostati + storico */
+html.embed .wrap{padding:6px 8px 10px;max-width:none}
+html.embed header.top,html.embed .tabsrow,html.embed #par,html.embed #msg{display:none!important}
+html.embed .diagram-wrap{border-radius:14px}
 </style>
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
 </head>
 <body>
 <div class="wrap">
@@ -1090,6 +1095,7 @@ const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const hx = (n, w) => n.toString(16).toUpperCase().padStart(w, '0');
 const $ = (id) => document.getElementById(id);
 const clamp = (a, b, x) => Math.max(a, Math.min(b, x));
+const EMBED = document.documentElement.classList.contains('embed');
 // durate animazioni per potenza P1..P5 (secondi, piu' alto = piu' lento)
 const PW = {
   flow:    [2.8, 2.0, 1.35, 0.85, 0.5],
@@ -1150,6 +1156,7 @@ function buildSections() {
   const host = $('sections');
   let html = '';
   for (const sec of TILES) {
+    if (EMBED && sec.t === 'Dati dalla scheda') continue;
     html += '<h2 class="sec"><span>' + esc(sec.t) + '</span></h2><div class="grid">';
     for (const it of sec.items) {
       const cls = 'm' + (it.span === 2 ? ' span2' : '');

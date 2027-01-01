@@ -16,6 +16,7 @@ Aggiornato: 01/01/2027 (setup funzionante e ripulito per la pubblicazione).
 | Scrittura parametri | Solo con flag `input_boolean.caldaia_modifica_abilitata` ON (default OFF): limiti di sicurezza (`LIM`), little-endian, backup, log JSON, ACK + verifica di rilettura, rigenerazione tabella |
 | Dashboard Home Assistant | Dashboard `Caldaia` (`caldaia-dashboard`): vista *Panoramica* (mushroom cards) e vista *Parametri* (card JS `caldaia-param-table.js`, click sul numero → modifica) |
 | Dashboard NAS/Linux | `nas/site/index.html`: **spaccato animato** della caldaia + storico + cronotermostati + dati scheda; scheda *Parametri* con flag di scrittura e modifica inline; snapshot ogni minuto via cron |
+| Pagina tablet in HA | `/local/caldaia/index.html?embed=1` (sorgente `ha/www/caldaia/`): spaccato + Cronotermostati ECHO BUS + Storico mandata, senza *Dati dalla scheda* né Parametri; incorporata come nuova pagina **Caldaia** nel pannello tablet `/local/panel/pannello.html`; snapshot ogni minuto con `caldaia_tablet_snap.py` |
 
 ## Cosa resta aperto / possibili sviluppi
 

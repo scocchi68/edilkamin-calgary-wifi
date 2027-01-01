@@ -13,6 +13,8 @@ Questa cartella contiene tutto il necessario lato Home Assistant per la caldaia 
 | `scripts/caldaia_sync_clock.py` | Sincronizza l'orologio della scheda (`@Y0000WB07...`) |
 | `scripts/ha_ws.py` | Client WebSocket minimale (stdlib) usato da `caldaia_regen_params.py` per aggiornare la dashboard |
 | `www/caldaia-param-table.js` | Custom card Lovelace (modulo JS) con la tabella parametri editabile (colori hex↔decimale, click sul numero → modifica) |
+| `www/caldaia/index.html` | Pagina spaccato per tablet, ospitata da HA su `/local/caldaia/`; con `?embed=1` mostra solo spaccato + cronotermostati ECHO BUS + storico mandata (niente header, tab Parametri e *Dati dalla scheda*) |
+| `scripts/caldaia_tablet_snap.py` | Ogni minuto aggiorna `/config/www/caldaia/data.json` e `storico.csv` per la pagina tablet (stessi dati della dashboard NAS) |
 | `dashboard/caldaia-dashboard.yaml` | Configurazione raw della dashboard **Caldaia** (viste *Panoramica* e *Parametri*) |
 | `config/caldaia-configuration.yaml` | Snippet `configuration.yaml`: input_boolean/select/number, template sensor/switch, rest_command, shell_command, script |
 | `config/caldaia-automations.yaml` | Automazioni: log periodico, precompila parametro, cronotermostati ECHO BUS con anti-ciclo |
@@ -37,6 +39,25 @@ Questa cartella contiene tutto il necessario lato Home Assistant per la caldaia 
    - Apri la dashboard → modifica → editor configurazione raw → incolla il contenuto di `ha/dashboard/caldaia-dashboard.yaml`
    - Impostazioni → Dashboard → Risorse → Aggiungi risorsa: URL `/local/caldaia-param-table.js?v=1`, tipo **JavaScript module** (la vista Panoramica usa le card `custom:mushroom-*`: installa [Mushroom Cards](https://github.com/piitaya/lovelace-mushroom) tramite HACS; la vista Parametri usa `custom:caldaia-param-table`)
 6. Attiva `input_boolean.log_caldaia` per abilitare il polling ogni minuto. Per un primo popolamento dei parametri: Impostazioni → Strumenti per sviluppatori → Azioni → `shell_command.caldaia_param_read` (o esegui `caldaia_regen_params.py`).
+
+## Pagina per tablet (`/local/caldaia/index.html?embed=1`)
+
+La stessa pagina spaccato della dashboard NAS può essere servita direttamente da Home Assistant (stessa origine → funziona anche in HTTPS e dentro iframe del pannello tablet):
+
+1. Copia `ha/www/caldaia/index.html` in `/config/www/caldaia/index.html` (oppure rigenerala con `python nas/build_dashboard.py` e copia `nas/site/index.html`).
+2. Copia `ha/scripts/caldaia_tablet_snap.py` in `/config/scripts/` e aggiungi `shell_command.caldaia_tablet_snap` + l'automazione `caldaia_tablet_snap` (presenti in `ha/config/`). Ogni minuto lo script scrive `/config/www/caldaia/data.json` e `storico.csv` usando il token in `/config/.caldaia_token`.
+3. Apri `http://<HA>:8123/local/caldaia/index.html?embed=1`: in modalità *embed* restano visibili **spaccato caldaia**, **Cronotermostati ECHO BUS** e **Storico mandata**; sono nascosti header, tab *Parametri* e la sezione *Dati dalla scheda*.
+4. Nel pannello tablet (es. `/config/www/panel/pannello.html`) si può aggiungere un pulsante/pagina con:
+   ```html
+   <button data-page="7">Caldaia</button>
+   ...
+   <section class="page" id="pageCaldaia">
+     <iframe id="caldaiaFrame" title="Caldaia"
+       style="flex:1;width:100%;height:100%;min-height:0;border:0;border-radius:18px;background:#080c12;display:block"></iframe>
+   </section>
+   ```
+   e in `setPage(n)` caricare l'iframe al primo accesso: `if (n === 7) { var cf = $('caldaiaFrame'); if (cf && !cf.getAttribute('src')) cf.setAttribute('src', '/local/caldaia/index.html?embed=1'); }`.
+   La pagina e i file `data.json`/`storico.csv` sono statici sotto `/local/` (senza login): esporli solo in LAN o dietro accesso protetto.
 
 ## Note
 

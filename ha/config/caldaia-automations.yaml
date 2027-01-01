@@ -64,3 +64,14 @@
       target:
         entity_id: switch.caldaia_seriale
   mode: single
+
+- id: caldaia_tablet_snap
+  alias: Caldaia - snapshot dashboard tablet
+  description: 'Ogni minuto: aggiorna data.json e storico.csv per la pagina /local/caldaia/'
+  triggers:
+  - trigger: time_pattern
+    minutes: /1
+  conditions: []
+  actions:
+  - action: shell_command.caldaia_tablet_snap
+  mode: single
