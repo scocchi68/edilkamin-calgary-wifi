@@ -109,6 +109,24 @@ edilkamin-calgary-wifi/
 
 Compilazione con Arduino IDE: scheda **ESP32S3 Dev Module**, USB CDC On Boot = Enabled. Il WiFi si configura dalla pagina web; i default `Calgary-485` / `calgary485` e l'OTA (`calgary`) vanno cambiati per l'uso reale.
 
+## Firmware compilati (release v1.0.0)
+
+Nella release https://github.com/scocchi68/edilkamin-calgary-wifi/releases/tag/v1.0.0 sono allegati i firmware **già compilati** (ESP32-S3, `arduino-cli` 1.5.1, core `esp32` 4.0.0, partizione 4 MB di default):
+
+| Firmware | File release (`*_app.bin` / `*_merged.bin`) | Uso |
+|---|---|---|
+| `rs485_probe` | `calgary_rs485_probe_s3_app.bin` / `_merged.bin` | firmware API seriale (9600 8N1, TX=GPIO17, RX=GPIO18) — usato da HA e dashboard |
+| `webui` | `calgary_webui_s3_app.bin` / `_merged.bin` | interfaccia web di collegamento (log live, configurazione UART, invio frame, OTA) |
+| `dashboard` | `calgary_dashboard_s3_app.bin` / `_merged.bin` | dashboard dimostrativa con simulatore |
+| `rs485_scanner` | `calgary_rs485_scanner_s3_app.bin` / `_merged.bin` | scanner Modbus (ricerca storica) |
+| `autobaud` | `calgary_autobaud_s3_app.bin` / `_merged.bin` | misura del baud rate |
+| `sniffer` | `calgary_sniffer_s3_app.bin` / `_merged.bin` | sniffer UART (analisi) |
+| `tx_test` | `calgary_tx_test_s3_app.bin` / `_merged.bin` | test TX |
+| checksum | `SHA256SUMS-edilkamin-calgary-wifi-v1.0.0.txt` | SHA-256 di tutti i file |
+
+- `*_app.bin`: aggiornamento via web/OTA (o `esptool.py --chip esp32s3 write_flash 0x10000 ..._app.bin` con bootloader già presente).
+- `*_merged.bin`: immagine completa per scheda vergine: `esptool.py --chip esp32s3 write_flash 0x0 calgary_*_s3_merged.bin`.
+
 ## Protocollo e mappa parametri
 
 - Protocollo **Omnicard** (9600 8N1, ASCII): lettura `@<tipo><addr4>RB<len2>!!\r` → risposta `@<tipo>W B<len2><dati><stato2>\r` (`00` = OK); scrittura `@<tipo><addr4>WB<len><dati>!!\r` → ACK. Tipi: `E` parametri/EEPROM, `X` EEPROM 2 KB, `Y` orologio, `M`/`S`/`C`/`G`/`I`/`L` viste aggiuntive. Dettagli: [`docs/protocollo-omnicard.md`](docs/protocollo-omnicard.md).
