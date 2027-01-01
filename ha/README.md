@@ -20,7 +20,7 @@ Questa cartella contiene tutto il necessario lato Home Assistant per la caldaia 
 | `scripts/caldaia_set_acqua.py` | **Setpoint acqua** (`0x001D`, u16 ×10, 30–80 °C): `status` o valore in °C; verifica in rilettura, log; richiamabile dallo script HA `caldaia_imposta_acqua` (campo `gradi`). Il polling legge il set da `0x001D` |
 | `dashboard/caldaia-dashboard.yaml` | Configurazione raw della dashboard **Caldaia** (viste *Panoramica* e *Parametri*) |
 | `config/caldaia-configuration.yaml` | Snippet `configuration.yaml`: input_boolean/select/number, template sensor/switch, rest_command, shell_command, script |
-| `config/caldaia-automations.yaml` | Automazioni: log periodico, precompila parametro, cronotermostati ECHO BUS con anti-ciclo (min_on 15 min, min_off 15 min), grazia di spegnimento (8 min, guardia Tm 76 °C) e warmup dinamico; reset di WARMUP TIME a 10 dopo lo spegnimento |
+| `config/caldaia-automations.yaml` | Automazioni: log periodico, precompila parametro, cronotermostati ECHO BUS con anti-ciclo (min_on 15 min, min_off 15 min), grazia di spegnimento (90 s, guardia Tm 66 °C) e warmup dinamico; reset di WARMUP TIME a 10 dopo lo spegnimento |
 | `config/echobus-cronotermostati.yaml` | Esempio (da adattare) per esporre i 3 cronotermostati ECHO BUS come `binary_sensor.cronotermostato_*` |
 
 ## Installazione

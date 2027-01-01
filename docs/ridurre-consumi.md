@@ -58,9 +58,10 @@ Cosa fa Home Assistant (tutto reversibile, nessuna modifica ad aria/pellet/combu
   rilettura, fail-safe su 10 min, log in `/config/scripts/caldaia_warmup.log`,
   sensore `sensor.caldaia_warmup`. Si disattiva con
   `input_boolean.caldaia_warmup_dinamico = off`.
-- **Grazia di spegnimento** (480 s, stop immediato se `Tm ≥ 76 °C`): quando i 3
-  cronotermostati vanno tutti off, la caldaia non viene spenta subito; se la
-  richiesta rientra entro 8 minuti non c'è nessun nuovo ciclo di accensione.
+- **Grazia di spegnimento breve** (90 s, stop immediato se `Tm ≥ 66 °C`, cioè
+  set+2): quando i 3 cronotermostati vanno tutti off la caldaia aspetta solo
+  pochi secondi (per assorbire i brevi off/on dei crono), poi si spegne; con
+  8 minuti di attesa, a valvole chiuse, l'acqua saliva troppo a vuoto.
 - **Limiti**: il warmup ridotto si usa solo con acqua calda (fumi già caldi);
   a freddo resta il valore di stabilizzazione di 10 min. Non è un parametro di
   combustione e non cambia la sicurezza (termostato 90 °C, termocoppia, pressostato

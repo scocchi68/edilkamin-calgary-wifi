@@ -1,7 +1,7 @@
 # Automazioni caldaia: log periodico, precompila parametro, richiesta dai
 # cronotermostati ECHO BUS con anti-ciclo (min_on 15 min, min_off 15 min =
-# post-ventilazione Time Fan OFF), grazia di spegnimento (8 min, guardia Tm
-# 76 C) e warmup dinamico, snapshot dashboard tablet.
+# post-ventilazione Time Fan OFF), grazia di spegnimento breve (90 s, guardia
+# Tm 66 C) e warmup dinamico, snapshot dashboard tablet.
 # Unire in automations.yaml (o in un package). Richiede i binary_sensor
 # cronotermostato_* e switch.caldaia_seriale definiti negli altri file.
 - id: caldaia_log_auto
@@ -46,8 +46,8 @@
   - variables:
       min_on: 900
       min_off: 900
-      grazia_off: 480
-      tm_sicurezza: 76
+      grazia_off: 90
+      tm_sicurezza: 66
       richiesta: >-
         {{ [states('binary_sensor.cronotermostato_giorno'), states('binary_sensor.cronotermostato_notte'), states('binary_sensor.cronotermostato_taverna')] | select('eq', 'on') | list | count > 0 }}
       tutti_off: >-
