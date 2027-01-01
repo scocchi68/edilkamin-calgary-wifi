@@ -87,6 +87,12 @@ Cosa fa Home Assistant (tutto reversibile, nessuna modifica ad aria/pellet/combu
 | Programmazione oraria (crono) invece di h24 | 10–20 % |
 | Eliminare i cicli brevi on/off | 3–8 % |
 
+> Nota sul set acqua: abbassarlo a 62–64 °C fa risparmiare solo se la casa resta
+> calda. Con la regolazione a gradini (Delta P 2 °C) l'acqua si assesta 2–3 °C
+> **sotto** il set: con Set 64 l'acqua resta ~61 °C e, con zona giorno e notte
+> aperte, i termosifoni restano tiepidi. Per avere ~64 °C reali serve **Set 67–68 °C**
+> (verificato 01/01/2027: con Set 64 → Tm oscillante 59–63 °C, media 61 °C).
+
 Nessun rischio, nessuna modifica ai parametri. **Se la caldaia è sporca, questo
 vale più di tutto il resto messo insieme.**
 

@@ -252,6 +252,12 @@ USBasp/Stk500 come Omnicard) oppure il bootloader (XMODEM solo scrittura).
 - Il 01/01/2027 alle 12:37 è passato a `1` → la caldaia è rimasta in P1 (Tm scesa da 67 a 53 °C con Set acqua 68). Scrivendo `@E0016WB0100!!` (0) **da seriale** il display è passato subito a `Tm 58°C / Set 64°C` e la potenza da P1 a P2 → P3 (aria 25→32 g/s, Pascal 77→128).
 - Causa tipica dei termosifoni tiepidi: caldaia in CLIMA COMFORT senza radiocomando/sonda ambiente (`Air --°C`) → P1 forzato. Per usare il controllo ON/OFF via seriale/HA la modalità corretta è **MODULA POTENZE** (`0x0016=0`) con set acqua 64–68 °C.
 
+## Setpoint acqua: `0x001D` e tabella soglie potenze `0x0191..0x019A` (verificato 01/01/2027)
+
+- **`0x001D` (u16 LE, ×10)** = setpoint acqua in decimi di °C: `680` = 68,0 °C, `640` = 64,0 °C, `670` = 67,0 °C. Scrittura: `@E001DWB02<lo><hi>!!` (es. 670 → `9E 02` → `@E001DWB029E02!!`); verificata con rilettura, il display passa subito a `Tm xx°C / Set 67°C`.
+- **`0x0191..0x019A` (5 × u16 LE)** = tabella soglie di salita potenza, ricalcolata dal firmware = `[Set, Set−DeltaP2, Set−DeltaP3, Set−DeltaP4, Set−DeltaP5]`: con Set 64 → `[640, 620, 600, 580, 560]`; con Set 67 → `[670, 650, 630, 610, 590]` (Delta P2..P5 = 20 = 2,0 °C in `0x0139..0x013F`).
+- **Effetto pratico (droop)**: la potenza sale di un gradino quando `Tm` scende sotto la soglia (P2 a Set−2, P3 a Set−4, P4 a Set−6, P5 a Set−8) e riscende con isteresi ~2 °C. Con entrambe le zone aperte la caldaia si assesta **2–3 °C sotto il set**: con Set 64 l'acqua resta ~61 °C (P2/P3, verificato 20:00–20:50); per avere ~64 °C reali impostare **Set 67–68 °C**. Alzare i `Delta P` riduce i cambi potenza ma aumenta lo scostamento; abbassarli lo riduce.
+
 ## Note
 
 - I multi-byte sono **little-endian** (es. `6E 00` = 110).

@@ -151,6 +151,10 @@ def main():
                 vals["modo"] = "ClimaComfort" if int(vals["flag_16"]) == 1 else "Modula Potenze"
             except ValueError:
                 pass
+        # 0x001D = setpoint acqua x10 (decimi di C) - valore autorevole, uguale in ogni modalita'
+        wset = h[0x1D] | (h[0x1E] << 8)
+        if 250 <= wset <= 850:
+            vals["set"] = "%g" % (wset / 10.0)
 
     # temperature
     h2 = read_block("E", 0x160, 0x20)
@@ -196,9 +200,6 @@ def main():
             t += blk
     if t:
         asc = " ".join("".join(chr(x) if 32 <= x < 127 else " " for x in t).split())
-        m = re.search(r"Set\s+(\d+)", asc)
-        if m:
-            put(vals, "set", m.group(1), 30, 85)
         m = re.search(r"TERMOST\.?\s*STATO\s+(ON|OFF)", asc)
         if m:
             vals["termostato"] = m.group(1)

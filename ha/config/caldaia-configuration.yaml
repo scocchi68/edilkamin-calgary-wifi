@@ -199,6 +199,7 @@ shell_command:
   caldaia_warmup_pre: "python3 /config/scripts/caldaia_warmup.py pre"
   caldaia_warmup_reset: "python3 /config/scripts/caldaia_warmup.py reset"
   caldaia_modo: "python3 /config/scripts/caldaia_modo.py {{ modo }}"
+  caldaia_set_acqua: "python3 /config/scripts/caldaia_set_acqua.py {{ gradi }}"
 
 script:
   caldaia_scrivi_parametro:
@@ -241,4 +242,16 @@ script:
       - action: shell_command.caldaia_modo
         data:
           modo: comfort
+    mode: single
+  caldaia_imposta_acqua:
+    alias: Caldaia - imposta set acqua (gradi C)
+    description: 'Imposta il setpoint acqua (0x001D, decimi di °C, range 30-80).'
+    fields:
+      gradi:
+        description: "gradi C (es. 67)"
+        required: true
+    sequence:
+      - action: shell_command.caldaia_set_acqua
+        data:
+          gradi: "{{ gradi }}"
     mode: single
