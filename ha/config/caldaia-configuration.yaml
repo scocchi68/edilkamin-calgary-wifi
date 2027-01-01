@@ -15,6 +15,10 @@ input_boolean:
   caldaia_modifica_abilitata:
     name: Caldaia - abilita modifica parametri
     icon: mdi:lock-open-variant-outline
+  caldaia_warmup_dinamico:
+    name: Caldaia - warmup dinamico (acqua calda)
+    icon: mdi:fire-alert
+    initial: true
 
 input_select:
   caldaia_parametro:
@@ -134,6 +138,23 @@ input_number:
     step: 1
     mode: box
     icon: mdi:counter
+  caldaia_warmup_caldo:
+    name: "Caldaia warmup acqua calda (min)"
+    initial: 4
+    min: 1
+    max: 10
+    step: 1
+    mode: box
+    icon: mdi:fire-alert
+  caldaia_warmup_soglia:
+    name: "Caldaia soglia acqua calda (°C)"
+    initial: 55
+    min: 35
+    max: 75
+    step: 1
+    mode: box
+    unit_of_measurement: "°C"
+    icon: mdi:thermometer
 
 template:
   - sensor:
@@ -175,6 +196,9 @@ shell_command:
   caldaia_sync_clock: "python3 /config/scripts/caldaia_sync_clock.py"
   caldaia_param_read: "python3 /config/scripts/caldaia_param_read.py"
   caldaia_tablet_snap: "python3 /config/scripts/caldaia_tablet_snap.py"
+  caldaia_warmup_pre: "python3 /config/scripts/caldaia_warmup.py pre"
+  caldaia_warmup_reset: "python3 /config/scripts/caldaia_warmup.py reset"
+  caldaia_modo: "python3 /config/scripts/caldaia_modo.py {{ modo }}"
 
 script:
   caldaia_scrivi_parametro:
@@ -201,4 +225,20 @@ script:
         data:
           parametro: "{{ parametro }}"
           valore: "{{ valore | int(0) }}"
+    mode: single
+  caldaia_modula_potenze:
+    alias: Caldaia - modalità MODULA POTENZE (set acqua)
+    description: 'Imposta il flag 0x0016=0 (Modula Potenze: obiettivo temperatura acqua, set 64-68 °C). Modalità consigliata con ON/OFF via seriale/HA.'
+    sequence:
+      - action: shell_command.caldaia_modo
+        data:
+          modo: modula
+    mode: single
+  caldaia_clima_comfort:
+    alias: Caldaia - modalità CLIMA COMFORT (set ambiente)
+    description: 'Imposta il flag 0x0016=1 (ClimaComfort: obiettivo temperatura ambiente dal radiocomando; senza sonda ambiente resta in P1).'
+    sequence:
+      - action: shell_command.caldaia_modo
+        data:
+          modo: comfort
     mode: single

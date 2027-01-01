@@ -39,6 +39,42 @@ Tre cose che cambiano l'approccio:
 
 ---
 
+## Accensioni a caldo: warmup e anti-ciclo (implementato in HA)
+
+La scheda **LX64 non ha una "partenza a caldo"**: a ogni ON ripete la sequenza di
+accensione (carico pellet 45 s → fasi AC/AR/PW → **WARMUP**). `WARMUP TIME` è un
+timer fisso (default 10 min) in cui la caldaia resta a P5/Pellet PW (55% ≈ 4,2 kg/h):
+**~0,7 kg di pellet per il solo warmup**, contro ~0,25 kg utili a P1 (1,5 kg/h).
+Quando l'acqua è già calda (dopo uno spegnimento recente) quel warmup lungo è
+inutile. Esempio reale: 8 accensioni in un giorno su 17 kg totali → ~3–4 kg spesi
+in warmup.
+
+Cosa fa Home Assistant (tutto reversibile, nessuna modifica ad aria/pellet/combustione):
+
+- **Warmup dinamico** (`ha/scripts/caldaia_warmup.py`): prima dell'ON legge la
+  mandata `Tm` dalla scheda (0x021E); se `Tm ≥ 55 °C` (`input_number.caldaia_warmup_soglia`)
+  scrive `WARMUP TIME = 4 min` (`input_number.caldaia_warmup_caldo`), altrimenti
+  resta **10 min**; dopo lo spegnimento riporta 10 min. Scrittura verificata in
+  rilettura, fail-safe su 10 min, log in `/config/scripts/caldaia_warmup.log`,
+  sensore `sensor.caldaia_warmup`. Si disattiva con
+  `input_boolean.caldaia_warmup_dinamico = off`.
+- **Grazia di spegnimento** (480 s, stop immediato se `Tm ≥ 76 °C`): quando i 3
+  cronotermostati vanno tutti off, la caldaia non viene spenta subito; se la
+  richiesta rientra entro 8 minuti non c'è nessun nuovo ciclo di accensione.
+- **Limiti**: il warmup ridotto si usa solo con acqua calda (fumi già caldi);
+  a freddo resta il valore di stabilizzazione di 10 min. Non è un parametro di
+  combustione e non cambia la sicurezza (termostato 90 °C, termocoppia, pressostato
+  restano attivi).
+
+> **Attenzione alla modalità**: con il controllo ON/OFF via seriale/HA la caldaia
+> deve stare in **MODULA POTENZE** (flag `0x0016=0`, display `Tm / Set` acqua).
+> In **CLIMA COMFORT** (`0x0016=1`, display `Air --°C / Set 20°C`) l'obiettivo è
+> la temperatura ambiente dal radiocomando: se manca il segnale (`Air --°C`) la
+> scheda resta in **P1** e i termosifoni sono tiepidi (verificato 01/01/2027).
+> Vedi [`mappa-eeprom.md`](mappa-eeprom.md).
+
+---
+
 ## Tre livelli di intervento
 
 ### Livello A — gratis, sicuro, il più redditizio

@@ -1,5 +1,7 @@
 # Automazioni caldaia: log periodico, precompila parametro, richiesta dai
-# cronotermostati ECHO BUS con anti-ciclo (min_on 15 min, min_off 20 min).
+# cronotermostati ECHO BUS con anti-ciclo (min_on 15 min, min_off 15 min =
+# post-ventilazione Time Fan OFF), grazia di spegnimento (8 min, guardia Tm
+# 76 C) e warmup dinamico, snapshot dashboard tablet.
 # Unire in automations.yaml (o in un package). Richiede i binary_sensor
 # cronotermostato_* e switch.caldaia_seriale definiti negli altri file.
 - id: caldaia_log_auto
@@ -28,7 +30,7 @@
 
 - id: caldaia_crono_echobus
   alias: Caldaia - richiesta dai cronotermostati (ECHO BUS)
-  description: 'Accende la caldaia via seriale se almeno uno dei 3 cronotermostati (giorno/notte/taverna, ingressi ECHO BUS) e'' attivo; la spegne solo quando sono tutti e 3 spenti. Anti-ciclo: resta accesa almeno min_on secondi e non riparte prima di min_off secondi dallo spegnimento.'
+  description: 'Accende la caldaia via seriale se almeno uno dei 3 cronotermostati (giorno/notte/taverna, ingressi ECHO BUS) e'' attivo; la spegne solo quando sono tutti e 3 spenti. Anti-ciclo: resta accesa almeno min_on secondi e non riparte prima di min_off secondi dallo spegnimento. Grazia di spegnimento: aspetta 8 minuti con tutti i crono off (stop immediato se Tm >= 76 C) per evitare cicli su brevi off/on dei crono. Prima di accendere chiama caldaia_warmup_pre: se l''acqua e'' gia'' calda (Tm >= soglia) accorcia WARMUP TIME a caldo_min.'
   triggers:
   - trigger: state
     entity_id:
@@ -43,26 +45,55 @@
   actions:
   - variables:
       min_on: 900
-      min_off: 1200
+      min_off: 900
+      grazia_off: 480
+      tm_sicurezza: 76
       richiesta: >-
         {{ [states('binary_sensor.cronotermostato_giorno'), states('binary_sensor.cronotermostato_notte'), states('binary_sensor.cronotermostato_taverna')] | select('eq', 'on') | list | count > 0 }}
       tutti_off: >-
         {{ [states('binary_sensor.cronotermostato_giorno'), states('binary_sensor.cronotermostato_notte'), states('binary_sensor.cronotermostato_taverna')] == ['off', 'off', 'off'] }}
       da_quanto: "{{ (as_timestamp(now()) - as_timestamp(states.switch.caldaia_seriale.last_changed, 0)) | int(0) }}"
+      tutti_off_da: >-
+        {% set ns = namespace(ult=0) %}
+        {% for s in [states.binary_sensor.cronotermostato_giorno, states.binary_sensor.cronotermostato_notte, states.binary_sensor.cronotermostato_taverna] %}
+          {% set t = as_timestamp(s.last_changed) %}
+          {% if t > ns.ult %}{% set ns.ult = t %}{% endif %}
+        {% endfor %}
+        {{ (as_timestamp(now()) - ns.ult) | int(0) }}
+      tm_attuale: "{{ states('sensor.calgary_tm_num') | float(0) }}"
   - if:
     - condition: template
       value_template: "{{ richiesta and is_state('switch.caldaia_seriale', 'off') and da_quanto >= min_off }}"
     then:
+    - action: shell_command.caldaia_warmup_pre
     - action: switch.turn_on
       target:
         entity_id: switch.caldaia_seriale
   - if:
     - condition: template
-      value_template: "{{ tutti_off and is_state('switch.caldaia_seriale', 'on') and da_quanto >= min_on }}"
+      value_template: "{{ tutti_off and is_state('switch.caldaia_seriale', 'on') and da_quanto >= min_on and (tutti_off_da >= grazia_off or tm_attuale >= tm_sicurezza) }}"
     then:
     - action: switch.turn_off
       target:
         entity_id: switch.caldaia_seriale
+  mode: single
+
+- id: caldaia_warmup_reset
+  alias: Caldaia - ripristina WARMUP TIME a 10 dopo lo spegnimento
+  description: 'Quando la caldaia viene spenta (o all''avvio di HA da spenta) riporta WARMUP TIME (0x0154) al valore freddo di 10 minuti (via caldaia_warmup_reset).'
+  triggers:
+  - trigger: state
+    entity_id: switch.caldaia_seriale
+    to: 'off'
+    for: '00:00:03'
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: switch.caldaia_seriale
+    state: 'off'
+  actions:
+  - action: shell_command.caldaia_warmup_reset
   mode: single
 
 - id: caldaia_tablet_snap

@@ -145,6 +145,12 @@ def main():
     if h and len(h) >= 0x18:
         put(vals, "flag_on", str(h[0x0E]), 0, 1)
         put(vals, "flag_16", str(h[0x16]), 0, 255)
+        # 0x0016 = modalita' di lavoro: 0 = Modula Potenze (set acqua), 1 = ClimaComfort
+        if "flag_16" in vals:
+            try:
+                vals["modo"] = "ClimaComfort" if int(vals["flag_16"]) == 1 else "Modula Potenze"
+            except ValueError:
+                pass
 
     # temperature
     h2 = read_block("E", 0x160, 0x20)
@@ -314,7 +320,8 @@ def main():
         "time_go_p4": ("Time Go P4", "mdi:timer-outline", None, None),
         "time_go_p5": ("Time Go P5", "mdi:timer-outline", None, None),
         "flag_on": ("Flag ON", "mdi:flag", None, None),
-        "flag_16": ("Flag 0x16", "mdi:flag", None, None),
+        "flag_16": ("Flag 0x16 (modo: 1=ClimaComfort)", "mdi:flag", None, None),
+        "modo": ("Modalit\u00e0 caldaia", "mdi:fire-circle", None, None),
         "ora": ("Orologio scheda", "mdi:clock-outline", None, None),
         "tb": ("T boiler (Tb)", "mdi:thermometer", "\u00b0C", None),
         "termostato": ("Termostato esterno", "mdi:switch", None, None),

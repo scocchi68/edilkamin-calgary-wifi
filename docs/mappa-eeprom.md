@@ -239,6 +239,19 @@ USBasp/Stk500 come Omnicard) oppure il bootloader (XMODEM solo scrittura).
   acceso: tick 1918→1919→1920→1921 a 11:41, 12:19, 12:43, 13:03 → 3 kg in 82 min = 2,2 kg/h
   (≈ 10 kW termici, 1 kg pellet ≈ 4,8 kWh). P1 (minimo) ≈ 1,5 kg/h ≈ 7 kW.
 
+## Modalità di lavoro: `0x0016` (verificato 01/01/2027)
+
+`0x0016` (RAM, letto anche come `flag_16`) è il flag della **modalità di lavoro**:
+
+| Valore | Modalità | Display | Comportamento |
+|---|---|---|---|
+| `0` | **MODULA POTENZE** | `Tm xx°C / Set yy°C` (acqua) | la caldaia modula P5→P1 per inseguire il set **acqua** (tasti +/−) |
+| `1` | **CLIMA COMFORT** | `Air --°C / Set 20°C` (ambiente) | obiettivo = temperatura **ambiente** dal radiocomando; se manca il segnale (`Air --°C`) o l'ambiente è raggiunto → resta in **P1** |
+
+- Verificato sul campo: `0x0016` era `0` in MODULA POTENZE (dump 30/12 con display `Set 68°C`) e `1` in CLIMA COMFORT (dump 31/12 con display `Set 22°C`, P1 Tm57).
+- Il 01/01/2027 alle 12:37 è passato a `1` → la caldaia è rimasta in P1 (Tm scesa da 67 a 53 °C con Set acqua 68). Scrivendo `@E0016WB0100!!` (0) **da seriale** il display è passato subito a `Tm 58°C / Set 64°C` e la potenza da P1 a P2 → P3 (aria 25→32 g/s, Pascal 77→128).
+- Causa tipica dei termosifoni tiepidi: caldaia in CLIMA COMFORT senza radiocomando/sonda ambiente (`Air --°C`) → P1 forzato. Per usare il controllo ON/OFF via seriale/HA la modalità corretta è **MODULA POTENZE** (`0x0016=0`) con set acqua 64–68 °C.
+
 ## Note
 
 - I multi-byte sono **little-endian** (es. `6E 00` = 110).

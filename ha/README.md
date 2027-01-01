@@ -15,9 +15,11 @@ Questa cartella contiene tutto il necessario lato Home Assistant per la caldaia 
 | `www/caldaia-param-table.js` | Custom card Lovelace (modulo JS) con la tabella parametri editabile (colori hex↔decimale, click sul numero → modifica) |
 | `www/caldaia/index.html` | Pagina spaccato per tablet, ospitata da HA su `/local/caldaia/`; con `?embed=1` mostra solo spaccato + cronotermostati ECHO BUS + storico mandata (niente header, tab Parametri e *Dati dalla scheda*) |
 | `scripts/caldaia_tablet_snap.py` | Ogni minuto aggiorna `/config/www/caldaia/data.json` e `storico.csv` per la pagina tablet (stessi dati della dashboard NAS) |
+| `scripts/caldaia_warmup.py` | **Warmup dinamico**: prima dell'accensione legge `Tm` (0x021E) e imposta `WARMUP TIME` (0x0154) a 4 min se `Tm ≥ 55 °C` (altrimenti 10 min); dopo lo spegnimento ripristina 10 min; verifica in rilettura, fail-safe, log e sensore `sensor.caldaia_warmup` |
+| `scripts/caldaia_modo.py` | **Modalità di lavoro** (`0x0016`): `modula` = 0 / **MODULA POTENZE** (set acqua, consigliata con ON/OFF seriale), `comfort` = 1 / **CLIMA COMFORT** (set ambiente dal radiocomando; senza sonda ambiente resta in P1), `status`; verifica in rilettura, log e sensore `sensor.caldaia_modo`. Richiamabile dagli script HA `caldaia_modula_potenze` / `caldaia_clima_comfort` |
 | `dashboard/caldaia-dashboard.yaml` | Configurazione raw della dashboard **Caldaia** (viste *Panoramica* e *Parametri*) |
 | `config/caldaia-configuration.yaml` | Snippet `configuration.yaml`: input_boolean/select/number, template sensor/switch, rest_command, shell_command, script |
-| `config/caldaia-automations.yaml` | Automazioni: log periodico, precompila parametro, cronotermostati ECHO BUS con anti-ciclo |
+| `config/caldaia-automations.yaml` | Automazioni: log periodico, precompila parametro, cronotermostati ECHO BUS con anti-ciclo (min_on 15 min, min_off 15 min), grazia di spegnimento (8 min, guardia Tm 76 °C) e warmup dinamico; reset di WARMUP TIME a 10 dopo lo spegnimento |
 | `config/echobus-cronotermostati.yaml` | Esempio (da adattare) per esporre i 3 cronotermostati ECHO BUS come `binary_sensor.cronotermostato_*` |
 
 ## Installazione
@@ -61,7 +63,9 @@ La stessa pagina spaccato della dashboard NAS può essere servita direttamente d
 
 ## Note
 
-- Il flag `input_boolean.caldaia_modifica_abilitata` è **OFF di default**: senza di esso nessuna scrittura è possibile. La dashboard NAS permette di attivarlo/disattivarlo (con conferma) via `cgi-bin/caldaia_flag.sh`.
+- Il flag `input_boolean.caldaia_modifica_abilitata` è **OFF di default**: senza di esso nessuna scrittura manuale dei parametri è possibile. La dashboard NAS permette di attivarlo/disattivarlo (con conferma) via `cgi-bin/caldaia_flag.sh`.
+- Il **warmup dinamico** si disattiva con `input_boolean.caldaia_warmup_dinamico = off` e si regola con `input_number.caldaia_warmup_caldo` (default 4 min) e `input_number.caldaia_warmup_soglia` (default 55 °C). Scrive solo `WARMUP TIME` (0x0154) prima dell'ON (solo se l'acqua è calda) e lo riporta a 10 min dopo l'OFF; non usa il flag di modifica manuale. Vedi [`../docs/ridurre-consumi.md`](../docs/ridurre-consumi.md).
+- La **modalità caldaia** è in `sensor.calgary_modo` / `sensor.calgary_flag_16` (0x0016): `0` = **Modula Potenze** (set acqua 64–68 °C, corretta con ON/OFF via seriale), `1` = **ClimaComfort** (set ambiente dal radiocomando; senza sonda `Air --°C` la scheda resta in P1 → termosifoni tiepidi). Per cambiarla: `script.caldaia_modula_potenze` / `script.caldaia_clima_comfort` (o `python3 /config/scripts/caldaia_modo.py modula|comfort|status`). Dettagli in [`../docs/mappa-eeprom.md`](../docs/mappa-eeprom.md).
 - I sensori pubblicati hanno gli id `sensor.calgary_*` (`tm_num`, `set`, `tfumi`, `cand_1bd`, `cand_16e`, `tb`, `potenza`, `aria`, `pascal`, `consumo_reale`, `consumo`, `autonomia`, `flag_on`, `flag_16`, `ora`, `start_ac`, `pell_kg`, `kg`, `time_go_p1…p5`).
 - La dashboard di esempio richiama `climate.edilkamin` (NSPanel) e i `binary_sensor.cronotermostato_*`: adatta i nomi alle tue entità.
 - Dettagli sul protocollo e sulla mappa parametri: [`../docs/protocollo-omnicard.md`](../docs/protocollo-omnicard.md), [`../docs/mappa-eeprom.md`](../docs/mappa-eeprom.md).
