@@ -470,7 +470,7 @@ th.k1{width:24%} th.k2{width:22%} th.k3{width:54%}
     </g>
     <path d="M298 138 H436 V214 L386 298 H342 L298 214 Z" fill="none" stroke="#5b4632" stroke-width="2.2"/>
     <rect x="306" y="146" width="122" height="48" rx="8" fill="rgba(8,12,18,.78)"/>
-    <text x="367" y="162" text-anchor="middle" class="lbl" style="fill:#c8b08a">SERBATOIO PELLET</text>
+    <text x="367" y="162" text-anchor="middle" class="lbl" style="fill:#c8b08a">RISERVA PELLET</text>
     <text x="367" y="186" text-anchor="middle" style="font-size:20px;font-weight:700;fill:#ffd08a"><tspan id="vKg">-- kg</tspan></text>
   </g>
 
@@ -663,11 +663,12 @@ th.k1{width:24%} th.k2{width:22%} th.k3{width:54%}
     <text x="850" y="414" class="cs">Programma: <tspan class="cb" id="vProg">--</tspan></text>
     <text x="850" y="432" class="cs">Richiesta crono: <tspan class="cb" id="vRich">--</tspan></text>
 
-    <rect class="cbox" x="832" y="458" width="272" height="112" rx="16"/>
+    <rect class="cbox" x="832" y="458" width="272" height="132" rx="16"/>
     <text x="850" y="482" class="ct">CONSUMO PELLET</text>
     <text x="850" y="522" class="cv"><tspan id="vCons">--</tspan><tspan class="cu" dx="4">kg/h</tspan></text>
     <text x="850" y="544" class="cs">Stimato <tspan class="cb" id="vConsSt">--</tspan> kg/h</text>
     <text x="850" y="560" class="cs">Autonomia <tspan class="cb" id="vAuto">--</tspan> h</text>
+    <text x="850" y="576" class="cs">Riserva pellet <tspan class="cb" id="vRis">--</tspan> kg</text>
   </g>
 </svg>
   </div>
@@ -911,6 +912,7 @@ function render() {
   setT('vCons', s.consumo_reale); setT('vConsSt', s.consumo); setT('vAuto', s.autonomia);
   const kg = parseFloat(s.kg);
   setT('vKg', (isNaN(kg) ? '--' : kg) + ' kg');
+  setT('vRis', isNaN(kg) ? '--' : kg);
 
   const svgEl = $('boiler');
   const pot = parseInt(s.potenza, 10) || 0;
