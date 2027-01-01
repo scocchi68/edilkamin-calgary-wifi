@@ -30,7 +30,7 @@
 
 - id: caldaia_crono_echobus
   alias: Caldaia - richiesta dai cronotermostati (ECHO BUS)
-  description: 'Accende la caldaia via seriale se almeno uno dei 3 cronotermostati (giorno/notte/taverna, ingressi ECHO BUS) e'' attivo; la spegne solo quando sono tutti e 3 spenti. Anti-ciclo: resta accesa almeno min_on secondi e non riparte prima di min_off secondi dallo spegnimento. Grazia di spegnimento: aspetta 8 minuti con tutti i crono off (stop immediato se Tm >= 76 C) per evitare cicli su brevi off/on dei crono. Prima di accendere chiama caldaia_warmup_pre: se l''acqua e'' gia'' calda (Tm >= soglia) accorcia WARMUP TIME a caldo_min.'
+  description: 'Accende la caldaia via seriale se almeno uno dei 3 cronotermostati (giorno/notte/taverna, ingressi ECHO BUS) e'' attivo; la spegne solo quando sono tutti e 3 spenti. Anti-ciclo: resta accesa almeno min_on secondi e non riparte prima di min_off secondi dallo spegnimento. Grazia di spegnimento: aspetta 8 minuti con tutti i crono off (stop immediato se Tm >= 76 C) per evitare cicli su brevi off/on dei crono. Se input_boolean.caldaia_forzatura_off e ON (spento a mano dal pulsante caldaia ON/OFF) non riaccende. Prima di accendere chiama caldaia_warmup_pre: se l''acqua e'' gia'' calda (Tm >= soglia) accorcia WARMUP TIME a caldo_min.'
   triggers:
   - trigger: state
     entity_id:
@@ -63,7 +63,7 @@
       tm_attuale: "{{ states('sensor.calgary_tm_num') | float(0) }}"
   - if:
     - condition: template
-      value_template: "{{ richiesta and is_state('switch.caldaia_seriale', 'off') and da_quanto >= min_off }}"
+      value_template: "{{ richiesta and is_state('switch.caldaia_seriale', 'off') and da_quanto >= min_off and is_state('input_boolean.caldaia_forzatura_off', 'off') }}"
     then:
     - action: shell_command.caldaia_warmup_pre
     - action: switch.turn_on

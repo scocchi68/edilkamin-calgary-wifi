@@ -19,6 +19,9 @@ input_boolean:
     name: Caldaia - warmup dinamico (acqua calda)
     icon: mdi:fire-alert
     initial: true
+  caldaia_forzatura_off:
+    name: Caldaia - forzatura OFF (pulsante ON/OFF)
+    icon: mdi:hand-back-right
 
 input_select:
   caldaia_parametro:
@@ -173,12 +176,18 @@ template:
           - action: input_boolean.turn_on
             target:
               entity_id: input_boolean.caldaia_seriale_stato
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.caldaia_forzatura_off
         turn_off:
           - action: rest_command.caldaia_off
           - delay: "00:00:00.5"
           - action: input_boolean.turn_off
             target:
               entity_id: input_boolean.caldaia_seriale_stato
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.caldaia_forzatura_off
         icon: mdi:fire
 
 # ON:  @E000EWB0101!!\r   OFF: @E000EWB0100!!\r   (protocollo Omnicard, 9600 8N1)
