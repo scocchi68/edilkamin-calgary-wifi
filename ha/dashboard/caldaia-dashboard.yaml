@@ -1,0 +1,387 @@
+{
+  "title": "Caldaia",
+  "views": [
+    {
+      "title": "Panoramica",
+      "path": "panoramica",
+      "icon": "mdi:fire",
+      "type": "sections",
+      "max_columns": 4,
+      "sections": [
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "icon": "mdi:fire",
+              "heading": "Caldaia",
+              "heading_style": "title"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.edilkamin",
+              "name": "Termostato",
+              "show_current_as_primary": true,
+              "features": [
+                {
+                  "type": "climate-hvac-modes",
+                  "style": "icons",
+                  "hvac_modes": [
+                    "heat",
+                    "off"
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": 6
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "switch.caldaia_seriale",
+              "name": "Caldaia ON/OFF",
+              "icon": "mdi:fire",
+              "vertical": false,
+              "features_position": "bottom",
+              "grid_options": {
+                "columns": 12,
+                "rows": 2
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.stato_caldaia",
+              "name": "Stato caldaia",
+              "icon": "mdi:radiator",
+              "grid_options": {
+                "columns": 6,
+                "rows": 2
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.stato_programmazione_caldaia",
+              "name": "Programma",
+              "icon": "mdi:calendar-clock",
+              "grid_options": {
+                "columns": 6,
+                "rows": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "icon": "mdi:radiator",
+              "heading": "Cronotermostati (ECHO BUS)"
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "binary_sensor.richiesta_caldaia_cronotermostati",
+              "name": "Richiesta caldaia",
+              "icon": "mdi:fire-alert",
+              "icon_color": "deep-orange",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "binary_sensor.cronotermostato_giorno",
+              "name": "Giorno",
+              "icon": "mdi:radiator",
+              "icon_color": "amber",
+              "grid_options": {
+                "columns": 4
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "binary_sensor.cronotermostato_notte",
+              "name": "Notte",
+              "icon": "mdi:radiator",
+              "icon_color": "blue",
+              "grid_options": {
+                "columns": 4
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "binary_sensor.cronotermostato_taverna",
+              "name": "Taverna",
+              "icon": "mdi:radiator",
+              "icon_color": "teal",
+              "grid_options": {
+                "columns": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "icon": "mdi:thermometer",
+              "heading": "Temperature"
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_tm_num",
+              "name": "Mandata Tm",
+              "icon": "mdi:thermometer-water",
+              "icon_color": "red",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_tfumi",
+              "name": "Fumi Tc",
+              "icon": "mdi:smoke",
+              "icon_color": "orange",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_cand_16e",
+              "name": "Ritorno",
+              "icon": "mdi:thermometer-chevron-down",
+              "icon_color": "blue",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_set",
+              "name": "Set",
+              "icon": "mdi:thermostat",
+              "icon_color": "deep-orange",
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "icon": "mdi:weather-windy",
+              "heading": "Aria e pellet"
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_potenza",
+              "name": "Potenza",
+              "icon": "mdi:fire",
+              "icon_color": "red",
+              "grid_options": {
+                "columns": 4
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_aria",
+              "name": "Aria",
+              "icon": "mdi:weather-windy",
+              "icon_color": "cyan",
+              "grid_options": {
+                "columns": 4
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_pascal",
+              "name": "Pascal",
+              "icon": "mdi:gauge",
+              "icon_color": "purple",
+              "grid_options": {
+                "columns": 4
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_consumo_reale",
+              "name": "Consumo reale (media 3h)",
+              "icon": "mdi:fire",
+              "icon_color": "brown",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_consumo",
+              "name": "Consumo stimato (scheda)",
+              "icon": "mdi:fire",
+              "icon_color": "orange",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_kg",
+              "name": "Riserva (scheda)",
+              "icon": "mdi:weight",
+              "icon_color": "green",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_autonomia",
+              "name": "Autonomia",
+              "icon": "mdi:clock-outline",
+              "icon_color": "green",
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "icon": "mdi:memory",
+              "heading": "Dati dalla scheda"
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_ora",
+              "name": "Orologio scheda (tap = sincronizza)",
+              "icon": "mdi:clock-check-outline",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 12
+              },
+              "tap_action": {
+                "action": "call-service",
+                "service": "shell_command.caldaia_sync_clock"
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_start_ac",
+              "name": "Start AC n.",
+              "icon": "mdi:counter",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_pell_kg",
+              "name": "Pellet kg CAT",
+              "icon": "mdi:counter",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_time_go_p1",
+              "name": "Time Go P1",
+              "icon": "mdi:timer-outline",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_time_go_p2",
+              "name": "Time Go P2",
+              "icon": "mdi:timer-outline",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_time_go_p3",
+              "name": "Time Go P3",
+              "icon": "mdi:timer-outline",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_time_go_p4",
+              "name": "Time Go P4",
+              "icon": "mdi:timer-outline",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_time_go_p5",
+              "name": "Time Go P5",
+              "icon": "mdi:timer-outline",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_flag_on",
+              "name": "Flag ON",
+              "icon": "mdi:flag",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "custom:mushroom-entity-card",
+              "entity": "sensor.calgary_flag_16",
+              "name": "Flag 0x16",
+              "icon": "mdi:flag",
+              "icon_color": "grey",
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Parametri",
+      "path": "parametri",
+      "icon": "mdi:tune",
+      "type": "panel",
+      "cards": [
+        {
+          "type": "custom:caldaia-param-table"
+        }
+      ]
+    }
+  ]
+}

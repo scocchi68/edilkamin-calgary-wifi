@@ -1,0 +1,80 @@
+# =====================================================================
+#  Edilkamin Calgary (scheda LINX LX-64-AIR) — FASE 1: sniffer
+# =====================================================================
+#
+#  Questo file NON comanda ancora la stufa: serve solo a leggere cosa
+#  passa sulla linea seriale, comodamente da Home Assistant (log API).
+#
+#  PRIMA DI QUESTO:
+#   1. identificare la porta (DB9 RS-232? header RS-485? connettore RADIO?)
+#   2. se e' RS-232 usare un MAX3232: i livelli sono +/-12 V e
+#      distruggono l'ESP32 se collegati diretti
+#   3. misurare le tensioni di ogni pin
+#
+#  Quando il protocollo sara' noto, si sostituisce la sezione "debug"
+#  con il componente giusto (modbus_controller oppure un custom component).
+# =====================================================================
+
+esphome:
+  name: calgary
+  friendly_name: Stufa Calgary
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Calgary Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+logger:
+  level: INFO
+  # con USB nativo dell'S3:
+  hardware_uart: USB_CDC
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# --- UART -------------------------------------------------------------
+# Parametri di partenza: 1200 8N2 (protocollo "RAM/EEPROM" usato da molte
+# schede italiane). Se non esce nulla di sensato, prova 9600 8N1,
+# 19200 8E1 (Modbus) o quello che dice il menu service della stufa.
+uart:
+  id: stove_uart
+  tx_pin: GPIO5
+  rx_pin: GPIO4
+  baud_rate: 1200
+  data_bits: 8
+  parity: NONE
+  stop_bits: 2
+
+# --- dump esadecimale nel log ----------------------------------------
+debug:
+  direction: BOTH
+  dummy_receiver: false
+  after:
+    timeout: 100ms
+  sequence:
+    - lambda: UARTDebug::log_hex(direction, bytes, ' ');
+
+# --- sonda attiva (opzionale) ----------------------------------------
+# Invia una lettura ogni 3 s. Attivala solo dopo aver verificato che il
+# bus sia half-duplex e che il TX non litighi con la scheda.
+#
+# interval:
+#   - interval: 3s
+#     then:
+#       - uart.write:
+#           id: stove_uart
+#           data: [0x00, 0x21]

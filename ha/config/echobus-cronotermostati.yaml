@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------------------
+# Esempio: 3 cronotermostati via ECHO BUS + richiesta caldaia complessiva.
+# Richiede l'integrazione ECHO BUS (sensore sensor.echobus con attributo
+# "modules": stato uscite dei moduli). Adatta IP e mappatura al tuo impianto:
+# qui il modulo con indirizzo 13 (uscita 1 = giorno, uscita 2 = taverna,
+# uscita 3 = notte) pilota i tre cronotermostati.
+# ---------------------------------------------------------------------------
+rest:
+  - resource: "http://192.168.1.25/api/status"
+    scan_interval: 10
+    timeout: 10
+    sensor:
+      - name: "EchoBus"
+        unique_id: echobus_stato
+        value_template: "{{ (value_json.devices | selectattr('on','eq',1) | list | length) if value_json is defined else 0 }}"
+        json_attributes:
+          - devices
+          - modules
+
+template:
+  - binary_sensor:
+      - name: "Cronotermostato giorno"
+        unique_id: echobus_crono_giorno
+        device_class: heat
+        icon: mdi:radiator
+        state: >-
+          {% set l = state_attr('sensor.echobus','modules') or [] %}
+          {% set m = l | selectattr('a','eq',13) | list %}
+          {{ m | length > 0 and ((m[0]['out'] | int) % 2) == 1 }}
+        availability: >-
+          {{ state_attr('sensor.echobus','modules') is not none }}
+      - name: "Cronotermostato notte"
+        unique_id: echobus_crono_notte
+        device_class: heat
+        icon: mdi:radiator
+        state: >-
+          {% set l = state_attr('sensor.echobus','modules') or [] %}
+          {% set m = l | selectattr('a','eq',13) | list %}
+          {{ m | length > 0 and (((m[0]['out'] | int) // 4) % 2) == 1 }}
+        availability: >-
+          {{ state_attr('sensor.echobus','modules') is not none }}
+      - name: "Cronotermostato taverna"
+        unique_id: echobus_crono_taverna
+        device_class: heat
+        icon: mdi:radiator
+        state: >-
+          {% set l = state_attr('sensor.echobus','modules') or [] %}
+          {% set m = l | selectattr('a','eq',13) | list %}
+          {{ m | length > 0 and (((m[0]['out'] | int) // 2) % 2) == 1 }}
+        availability: >-
+          {{ state_attr('sensor.echobus','modules') is not none }}
+      - name: "Richiesta caldaia cronotermostati"
+        unique_id: echobus_crono_richiesta_caldaia
+        icon: mdi:fire-alert
+        state: >-
+          {{ is_state('binary_sensor.cronotermostato_giorno', 'on')
+             or is_state('binary_sensor.cronotermostato_notte', 'on')
+             or is_state('binary_sensor.cronotermostato_taverna', 'on') }}
+        availability: >-
+          {{ has_value('binary_sensor.cronotermostato_giorno')
+             and has_value('binary_sensor.cronotermostato_notte')
+             and has_value('binary_sensor.cronotermostato_taverna') }}

@@ -1,0 +1,17 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.ino text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.bin binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.mp4 binary
+*.pdf binary
+*.zip binary

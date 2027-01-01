@@ -1,0 +1,72 @@
+# =====================================================================
+#  Edilkamin Calgary — comando ON/OFF tramite ingresso TA / AUX
+# =====================================================================
+#
+#  Idea: un relè dell'ESP32 chiude il contatto del termostato ambiente
+#  (TA) o dell'ingresso AUX. La caldaia parte e si ferma con la sua
+#  logica normale: accensione, pompa, spegnimento controllato.
+#
+#  VANTAGGI
+#    - nessuna modifica alla scheda, nessun protocollo da decifrare
+#    - se l'ESP32 si guasta il contatto resta APERTO = nessuna richiesta
+#    - la caldaia mantiene tutte le sue sicurezze
+#
+#  LIMITI
+#    - solo ON/OFF: set point e potenza restano da impostare a mano
+#      (o via IR / seriale)
+#
+#  ⚠️ PRIMA DI COLLEGARE
+#    1. misura la tensione sui morsetti TA/AUX a caldaia accesa
+#       - "contatto pulito" a bassa tensione (5-24 V, pochi mA) -> OK
+#       - 230 V -> serve un relè con contatto adeguato e isolamento,
+#         NON un modulo relè da breadboard
+#    2. usa un contatto NORMALMENTE APERTO (NO)
+#    3. se c'è già un termostato, collega il relè IN PARALLELO,
+#       mai in serie
+# =====================================================================
+
+esphome:
+  name: calgary-ta
+  friendly_name: Calgary TA
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Calgary TA Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+logger:
+  level: INFO
+  hardware_uart: USB_CDC
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# --- relè sul contatto TA --------------------------------------------
+# GPIO6 -> ingresso del modulo relè (o gate dell'optomos)
+switch:
+  - platform: gpio
+    pin:
+      number: GPIO6
+      inverted: false
+    id: ta_relay
+    name: "Calgary Richiesta calore"
+    # in caso di riavvio resta aperto: nessuna richiesta improvvisa
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log: "TA chiuso -> richiesta calore"
+    on_turn_off:
+      - logger.log: "TA aperto -> nessuna richiesta"

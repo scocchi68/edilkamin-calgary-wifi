@@ -1,0 +1,46 @@
+# Integrazione Home Assistant
+
+Questa cartella contiene tutto il necessario lato Home Assistant per la caldaia Edilkamin Calgary via ESP32-S3 (`firmware/rs485_probe`).
+
+## Contenuto
+
+| File | Cosa fa |
+|---|---|
+| `scripts/caldaia_poll.py` | Legge la caldaia via ESP32 e aggiorna i sensori `sensor.calgary_*` (solo su variazione) e il consumo reale; se manca `sensor.caldaia_parametri` rigenera i parametri |
+| `scripts/caldaia_write_param.py` | Scrive UN parametro EEPROM (u8/u16 little-endian) solo se il flag `input_boolean.caldaia_modifica_abilitata` è ON; limiti di sicurezza (`LIM`), backup, log, verifica di rilettura |
+| `scripts/caldaia_param_read.py` | Legge il valore attuale del parametro scelto in `input_select.caldaia_parametro` e lo precompila in `input_number.caldaia_valore_parametro` |
+| `scripts/caldaia_regen_params.py` | Rilegge tutti i parametri, aggiorna `sensor.caldaia_parametri` (attributo `vals`), il markdown della dashboard (se presente), CSV/JSON e il file `/config/www/caldaia_parametri.csv` |
+| `scripts/caldaia_sync_clock.py` | Sincronizza l'orologio della scheda (`@Y0000WB07...`) |
+| `scripts/ha_ws.py` | Client WebSocket minimale (stdlib) usato da `caldaia_regen_params.py` per aggiornare la dashboard |
+| `www/caldaia-param-table.js` | Custom card Lovelace (modulo JS) con la tabella parametri editabile (colori hex↔decimale, click sul numero → modifica) |
+| `dashboard/caldaia-dashboard.yaml` | Configurazione raw della dashboard **Caldaia** (viste *Panoramica* e *Parametri*) |
+| `config/caldaia-configuration.yaml` | Snippet `configuration.yaml`: input_boolean/select/number, template sensor/switch, rest_command, shell_command, script |
+| `config/caldaia-automations.yaml` | Automazioni: log periodico, precompila parametro, cronotermostati ECHO BUS con anti-ciclo |
+| `config/echobus-cronotermostati.yaml` | Esempio (da adattare) per esporre i 3 cronotermostati ECHO BUS come `binary_sensor.cronotermostato_*` |
+
+## Installazione
+
+1. **Token Home Assistant** (Profilo → Sicurezza → Token di accesso long-lived) e salvalo in `/config/.caldaia_token` (permessi `600`):
+   ```bash
+   printf '%s' 'IL_TUO_TOKEN' > /config/.caldaia_token && chmod 600 /config/.caldaia_token
+   ```
+   In alternativa i variabili d'ambiente `HA_TOKEN` / `HA_TOKEN_FILE`. Gli script usano di default `HA_URL=http://127.0.0.1:8123` (funziona sul host HA) e `CALDAIA_ESP_URL=http://192.168.1.146`.
+2. Copia gli script:
+   ```bash
+   cp ha/scripts/*.py /config/scripts/
+   cp ha/www/caldaia-param-table.js /config/www/
+   ```
+3. Unisci i blocchi di `ha/config/caldaia-configuration.yaml` in `configuration.yaml` (o in un package) sostituendo `<ESP32_IP>` con l'IP dell'ESP32-S3. Aggiungi `ha/config/caldaia-automations.yaml` in `automations.yaml` e, se usi i cronotermostati ECHO BUS, adatta `ha/config/echobus-cronotermostati.yaml`.
+4. Riavvia Home Assistant (o ricarica configurazione e automazioni).
+5. **Dashboard Caldaia**:
+   - Impostazioni → Dashboard → Aggiungi dashboard: titolo `Caldaia`, URL `caldaia-dashboard`, icona `mdi:fire`
+   - Apri la dashboard → modifica → editor configurazione raw → incolla il contenuto di `ha/dashboard/caldaia-dashboard.yaml`
+   - Impostazioni → Dashboard → Risorse → Aggiungi risorsa: URL `/local/caldaia-param-table.js?v=1`, tipo **JavaScript module** (la vista Panoramica usa le card `custom:mushroom-*`: installa [Mushroom Cards](https://github.com/piitaya/lovelace-mushroom) tramite HACS; la vista Parametri usa `custom:caldaia-param-table`)
+6. Attiva `input_boolean.log_caldaia` per abilitare il polling ogni minuto. Per un primo popolamento dei parametri: Impostazioni → Strumenti per sviluppatori → Azioni → `shell_command.caldaia_param_read` (o esegui `caldaia_regen_params.py`).
+
+## Note
+
+- Il flag `input_boolean.caldaia_modifica_abilitata` è **OFF di default**: senza di esso nessuna scrittura è possibile. La dashboard NAS permette di attivarlo/disattivarlo (con conferma) via `cgi-bin/caldaia_flag.sh`.
+- I sensori pubblicati hanno gli id `sensor.calgary_*` (`tm_num`, `set`, `tfumi`, `cand_1bd`, `cand_16e`, `tb`, `potenza`, `aria`, `pascal`, `consumo_reale`, `consumo`, `autonomia`, `flag_on`, `flag_16`, `ora`, `start_ac`, `pell_kg`, `kg`, `time_go_p1…p5`).
+- La dashboard di esempio richiama `climate.edilkamin` (NSPanel) e i `binary_sensor.cronotermostato_*`: adatta i nomi alle tue entità.
+- Dettagli sul protocollo e sulla mappa parametri: [`../docs/protocollo-omnicard.md`](../docs/protocollo-omnicard.md), [`../docs/mappa-eeprom.md`](../docs/mappa-eeprom.md).

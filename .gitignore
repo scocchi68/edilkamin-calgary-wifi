@@ -1,0 +1,35 @@
+# Segreti e configurazioni locali
+.env
+.auth
+.ha_token
+*.secret
+secrets.yaml
+**/secrets.yaml
+!esphome/secrets.yaml.example
+
+# Token / credenziali (non committare mai)
+**/.caldaia_token
+**/caldaia_token
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Build Arduino / PlatformIO
+**/build/
+.pio/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# File locali / di lavoro
+*.log
+*.tmp
+*.err
+.caldaia_state.json
+.caldaia_pell_hist.json
+storico.csv
+data.json
+!nas/caldaia-snap.sh

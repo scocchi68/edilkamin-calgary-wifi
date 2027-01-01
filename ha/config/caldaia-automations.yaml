@@ -1,0 +1,66 @@
+# Automazioni caldaia: log periodico, precompila parametro, richiesta dai
+# cronotermostati ECHO BUS con anti-ciclo (min_on 15 min, min_off 20 min).
+# Unire in automations.yaml (o in un package). Richiede i binary_sensor
+# cronotermostato_* e switch.caldaia_seriale definiti negli altri file.
+- id: caldaia_log_auto
+  alias: Caldaia - log periodico (se flag)
+  description: 'Ogni minuto: se input_boolean.log_caldaia e'' on esegue shell_command.caldaia_poll'
+  triggers:
+  - trigger: time_pattern
+    minutes: /1
+  conditions:
+  - condition: state
+    entity_id: input_boolean.log_caldaia
+    state: 'on'
+  actions:
+  - action: shell_command.caldaia_poll
+  mode: single
+- id: caldaia_param_prefill
+  alias: Caldaia - precompila valore parametro selezionato
+  description: 'Quando cambia il parametro selezionato legge il valore attuale dalla scheda e lo scrive in input_number.caldaia_valore_parametro'
+  triggers:
+  - trigger: state
+    entity_id: input_select.caldaia_parametro
+  conditions: []
+  actions:
+  - action: shell_command.caldaia_param_read
+  mode: single
+
+- id: caldaia_crono_echobus
+  alias: Caldaia - richiesta dai cronotermostati (ECHO BUS)
+  description: 'Accende la caldaia via seriale se almeno uno dei 3 cronotermostati (giorno/notte/taverna, ingressi ECHO BUS) e'' attivo; la spegne solo quando sono tutti e 3 spenti. Anti-ciclo: resta accesa almeno min_on secondi e non riparte prima di min_off secondi dallo spegnimento.'
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.cronotermostato_giorno
+    - binary_sensor.cronotermostato_notte
+    - binary_sensor.cronotermostato_taverna
+  - trigger: time_pattern
+    minutes: /1
+  - trigger: homeassistant
+    event: start
+  conditions: []
+  actions:
+  - variables:
+      min_on: 900
+      min_off: 1200
+      richiesta: >-
+        {{ [states('binary_sensor.cronotermostato_giorno'), states('binary_sensor.cronotermostato_notte'), states('binary_sensor.cronotermostato_taverna')] | select('eq', 'on') | list | count > 0 }}
+      tutti_off: >-
+        {{ [states('binary_sensor.cronotermostato_giorno'), states('binary_sensor.cronotermostato_notte'), states('binary_sensor.cronotermostato_taverna')] == ['off', 'off', 'off'] }}
+      da_quanto: "{{ (as_timestamp(now()) - as_timestamp(states.switch.caldaia_seriale.last_changed, 0)) | int(0) }}"
+  - if:
+    - condition: template
+      value_template: "{{ richiesta and is_state('switch.caldaia_seriale', 'off') and da_quanto >= min_off }}"
+    then:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.caldaia_seriale
+  - if:
+    - condition: template
+      value_template: "{{ tutti_off and is_state('switch.caldaia_seriale', 'on') and da_quanto >= min_on }}"
+    then:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.caldaia_seriale
+  mode: single

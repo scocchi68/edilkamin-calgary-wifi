@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Calgary LX64 — monitor seriale live</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font: 14px/1.35 Consolas, 'Courier New', monospace; background:#0d1117; color:#d7dde5; margin:0; padding:16px 20px 30px; }
+  h1 { font-size: 19px; margin: 0 0 2px; color:#7cc4ff; font-family: Segoe UI, Arial, sans-serif; }
+  .sub { color:#8b949e; margin-bottom: 12px; font-family: Segoe UI, Arial, sans-serif; }
+  .bar { display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:12px; padding:10px 14px; background:#161b22; border:1px solid #30363d; border-radius:8px; font-family: Segoe UI, Arial, sans-serif; }
+  .bar b { color:#7ee787; }
+  .pill { padding:2px 8px; border-radius:10px; background:#21262d; }
+  .tx { color:#ffb86b; }
+  .rx { color:#7ee787; font-weight:bold; }
+  .dec { color:#79c0ff; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align:left; color:#8b949e; font-weight:normal; border-bottom:1px solid #30363d; padding:4px 8px; position:sticky; top:0; background:#0d1117; }
+  td { padding:3px 8px; border-bottom:1px solid #161b22; vertical-align:top; word-break:break-all; }
+  tr.rxrow { background:#0f2a17; }
+  .t { color:#6e7681; white-space:nowrap; }
+  .hx { color:#c9d1d9; }
+  .asc { color:#a5d6ff; }
+  .ctl { margin:14px 0 10px; padding:10px 14px; background:#161b22; border:1px solid #30363d; border-radius:8px; font-family: Segoe UI, Arial, sans-serif; }
+  .ctl button { background:#238636; color:#fff; border:0; border-radius:6px; padding:6px 10px; margin:2px 4px 2px 0; cursor:pointer; font-size:13px; }
+  .ctl button:hover { background:#2ea043; }
+  .ctl input { background:#0d1117; color:#d7dde5; border:1px solid #30363d; border-radius:6px; padding:6px 8px; width:280px; font-family:Consolas, monospace; }
+  .ctl label { color:#8b949e; margin-left:8px; }
+  .err { color:#f85149; }
+  .big { font-size:15px; }
+</style>
+</head>
+<body>
+<h1>Calgary LX64 — monitor seriale live</h1>
+<div class="sub">ESP32-S3 (rs485_probe) — 9600 8N1 — link TTL: GPIO17→pin 1 (RxD), GPIO18←1k/2k←pin 5 (TxD), GND↔pin 6</div>
+
+<div class="bar" id="bar">connessione…</div>
+
+<div class="ctl">
+  <button onclick="sendHex('4059303030305242303021210D')">Leggi Y00</button>
+  <button onclick="sendHex('4059303030305242303121210D')">Y01</button>
+  <button onclick="sendHex('4059303030305242303221210D')">Y02</button>
+  <button onclick="sendHex('4059303030305242303321210D')">Y03</button>
+  <button onclick="sendHex('4059303030305242303421210D')">Y04</button>
+  <button onclick="sendHex('4059303030305242303521210D')">Y05</button>
+  <button onclick="sendHex('4059303030305242303621210D')">Y06</button>
+  <button onclick="sendHex('4059303030305242303721210D')">Y07 (data/ora)</button>
+  <button onclick="sendHex('4045303030305242304521210D')">E0000 0E (identità)</button>
+  <button onclick="clearLog()">Pulisci log</button>
+  <br>
+  <input id="custom" placeholder="testo ASCII, es. @Y0000RB07!!" value="@Y0000RB07!!">
+  <button onclick="sendAscii()">Invia ASCII (+CR)</button>
+  <label><input type="checkbox" id="auto" checked onchange="setAuto()"> aggiorna ogni 1 s</label>
+</div>
+
+<table id="tab">
+  <thead><tr><th>t (s)</th><th>dir</th><th>hex</th><th>ascii</th><th>decodifica</th></tr></thead>
+  <tbody id="body"></tbody>
+</table>
+
+<script>
+let lastKey = '';
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function hexBytes(h){
+  const out = [];
+  for (let i=0;i+1<h.length;i+=2) out.push(parseInt(h.substr(i,2),16));
+  return out;
+}
+function asciiOf(bs){ return bs.map(b => (b>=32 && b<127) ? String.fromCharCode(b) : '.').join(''); }
+
+function decodeFrame(ev){
+  const b = hexBytes(ev.hex);
+  if (b.length < 11 || b[0] !== 0x40) return '';
+  const str = b.map(x => String.fromCharCode(x)).join('');
+  const type = str[1], addr = str.substr(2,4), op = str[6];
+  if (str[7] !== 'B') return '';
+  const len = parseInt(str.substr(8,2),16);
+  if (isNaN(len)) return '';
+  let s = type + ' ' + addr + ' ' + op + ' len=' + len;
+  if (ev.dir !== 'rx') return s;
+  const dataHex = str.substr(10, len*2);
+  const statusHex = str.substr(10 + len*2, 2);
+  const data = hexBytes(dataHex);
+  s += ' stato=' + statusHex + (statusHex === '00' ? ' OK' : '');
+  if (type === 'Y' && len >= 7) {
+    const yy = 2000 + data[0], gg = data[1], mm = data[2], hh = data[3], mi = data[4], se = data[5], dw = data[6];
+    const giorni = ['dom','lun','mar','mer','gio','ven','sab'];
+    s += '  →  ' + String(gg).padStart(2,'0') + '/' + String(mm).padStart(2,'0') + '/' + yy + ' ' + String(hh).padStart(2,'0') + ':' + String(mi).padStart(2,'0') + ':' + String(se).padStart(2,'0') + ' (' + (giorni[dw]||('dow '+dw)) + ')';
+  } else if (type === 'E' && len > 0) {
+    s += '  →  ' + data.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' ') + '  |' + asciiOf(data) + '|';
+  }
+  return s;
+}
+
+function render(evs, first){
+  const tb = document.getElementById('body');
+  const key = evs.length + ':' + (evs.length ? evs[evs.length-1].t + ':' + evs[evs.length-1].hex : '');
+  if (!first && key === lastKey) return;
+  lastKey = key;
+  let html = '';
+  for (const ev of evs) {
+    const cls = ev.dir === 'rx' ? 'rxrow' : '';
+    const dec = decodeFrame(ev);
+    html += '<tr class="' + cls + '"><td class="t">' + (ev.t/1000).toFixed(2) + '</td>'
+         + '<td class="' + ev.dir + '">' + (ev.dir==='rx'?'RX':'TX') + '</td>'
+         + '<td class="hx">' + esc(ev.hex) + '</td>'
+         + '<td class="asc">' + esc(ev.ascii) + '</td>'
+         + '<td class="dec">' + esc(dec) + '</td></tr>';
+  }
+  tb.innerHTML = html;
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+async function refresh(first){
+  try {
+    const st = await (await fetch('/esp/api/status')).json();
+    document.getElementById('bar').innerHTML =
+      'IP <b>' + esc(st.ip) + '</b> &nbsp;·&nbsp; WiFi <b>' + esc(st.ssid||'-') + '</b> &nbsp;·&nbsp; RSSI <b>' + st.rssi + ' dBm</b>'
+      + ' &nbsp;·&nbsp; baud <b>' + st.baud + '</b> &nbsp;·&nbsp; fw <span class="pill">' + esc(st.fw) + '</span>'
+      + ' &nbsp;·&nbsp; eventi <b>' + (document.getElementById('body').children.length) + '</b>';
+    const raw = await (await fetch('/esp/api/log')).text();
+    let evs;
+    try { evs = JSON.parse(raw); }
+    catch (e) { evs = JSON.parse(raw.replace(/\\x([0-9a-fA-F]{2})/g, '\\u00$1')); }
+    render(evs, first);
+  } catch (e) {
+    document.getElementById('bar').innerHTML = '<span class="err">ESP32 non raggiungibile: ' + esc(e) + '</span>';
+  }
+}
+
+async function sendHex(h){ await fetch('/esp/api/sendhex?h=' + h); refresh(); }
+async function sendAscii(){
+  const t = document.getElementById('custom').value + '\r';
+  await fetch('/esp/api/send?t=' + encodeURIComponent(t));
+  refresh();
+}
+async function clearLog(){ await fetch('/esp/api/clear'); lastKey=''; refresh(true); }
+let timer = null;
+function setAuto(){
+  if (timer) { clearInterval(timer); timer = null; }
+  if (document.getElementById('auto').checked) timer = setInterval(refresh, 1000);
+}
+refresh(true);
+setAuto();
+</script>
+</body>
+</html>

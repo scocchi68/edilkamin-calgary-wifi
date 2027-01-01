@@ -1,0 +1,40 @@
+# Stato del progetto
+
+Aggiornato: 01/01/2027 (setup funzionante e ripulito per la pubblicazione).
+
+## Cosa funziona
+
+| Componente | Stato |
+|---|---|
+| Collegamento seriale | ESP32-S3 sulla presa **SERIALE DB9** della scheda LX-64-AIR: TTL 5 V diretto con partitore, **9600 8N1**, pin 1=RxD, 5=TxD, 6=GND (schema in [`collegamento-seriale-esp32.md`](collegamento-seriale-esp32.md)) |
+| Firmware ESP32 | `firmware/rs485_probe` con API HTTP (`/api/status`, `/api/log`, `/api/clear`, `/api/send`, `/api/sendhex`), provisioning WiFi da pagina (AP di riserva `Calgary-485` / `calgary485`), OTA |
+| Web UI di collegamento | `firmware/webui`: log live TX/RX, configurazione UART, invio frame, probe, OTA da `/update` |
+| Protocollo | **Omnicard** decodificato e verificato sul campo: lettura/scrittura parametri `E`, EEPROM `X`, orologio `Y`, viste `M/S/C/G/I/L` (vedi [`protocollo-omnicard.md`](protocollo-omnicard.md)) |
+| Mappa parametri | Pellet P1–P5/AC/AR/PW/PxL/PxH, Coclea MAX, Air, Pascal, Temp Test, Wash/Plus, Delta P, temperature, contatori (Pell. Kg CAT, Start AC, Time Go), flag e buzzer: vedi [`mappa-eeprom.md`](mappa-eeprom.md) |
+| ON/OFF caldaia | Frame `@E000EWB0101!!` / `@E000EWB0100!!` (per l'ON da seriale serve `0x016A=0` = termostato esterno off) |
+| Home Assistant | Poll minuto (`caldaia_poll.py`), sensori `sensor.calgary_*`, `switch.caldaia_seriale`, automazione cronotermostati con anti-ciclo (min_on 15 min, min_off 20 min), log solo con flag `input_boolean.log_caldaia` |
+| Scrittura parametri | Solo con flag `input_boolean.caldaia_modifica_abilitata` ON (default OFF): limiti di sicurezza (`LIM`), little-endian, backup, log JSON, ACK + verifica di rilettura, rigenerazione tabella |
+| Dashboard Home Assistant | Dashboard `Caldaia` (`caldaia-dashboard`): vista *Panoramica* (mushroom cards) e vista *Parametri* (card JS `caldaia-param-table.js`, click sul numero → modifica) |
+| Dashboard NAS/Linux | `nas/site/index.html`: **spaccato animato** della caldaia + storico + cronotermostati + dati scheda; scheda *Parametri* con flag di scrittura e modifica inline; snapshot ogni minuto via cron |
+
+## Cosa resta aperto / possibili sviluppi
+
+- **Parametri/flag non ancora identificati**: 0x0136, 0x014F, 0x0158–0x015F, 0x0166–0x0167, parte dei runtime 0x0170–0x019A e pagine C1/C2/T.BOARD/Cor/Err del pannello.
+- **Flash firmware scheda**: il codice ATmega64 non è leggibile via seriale (lock bit attivi); bootloader XMODEM solo in scrittura. Non è necessario per il progetto.
+- **Consumi**: misura del consumo pellet reale nel tempo (contatore `0x00E6` e stima da potenza); misura dedicata quando il cronotermostato taverna chiama.
+- **Ottimizzazione pellet**: i parametri di combustione sono già "risicati" (P1 ~1.3–1.5 kg/h vs 1.7 kg/h di targa; fumi P1 165–170 °C > TempTest1 110 °C → Leonardo su P1L 15%): non toccare pellet/aria/Pascal senza analizzatore fumi. Le leve sicure sono in [`ridurre-consumi.md`](ridurre-consumi.md) (mandata 68→62–64 °C, crono a fasce, pulizia, pellet asciutto, al massimo Delta P 2.0→3.0 °C).
+
+## Note e sicurezza
+
+- Modificare parametri EEPROM può influire su combustione e sicurezza: usare sempre il flag di modifica, backup e verifica; non bypassare mai termocoppia, pressostato o termostati di sicurezza.
+- La presa SERIALE è TTL 5 V: **non** collegare VCC della caldaia all'ESP32 e non toccare la scheda con caldaia alimentata (230 V non isolati).
+- La dashboard NAS non ha login: solo rete locale o reverse proxy con autenticazione.
+- Il repository non include software proprietario Edilkamin/LINX né il video originale del pannello (vedi `docs/video-2026-12-28/` per i fotogrammi).
+
+## Cronologia sintetica
+
+- 28/12/2026: identificazione scheda LX-64-AIR/LX64 WRS; letture iniziali dal pannello.
+- 29–30/12/2026: scoperta del protocollo Omnicard sulla seriale TTL; primo collegamento ESP32-S3; dump EEPROM e RAM.
+- 30–31/12/2026: mappatura pellet, wash/plus; integrazione Home Assistant (poll, ON/OFF, crono ECHO BUS, dashboard, scrittura protetta); primo dump `X` (EEPROM 2 KB) e log.
+- 31/12/2026: decifrazione parametri e flag con log in diretta; analisi consumi.
+- 01/01/2027: dashboard NAS con spaccato animato realistico (fiamma, acqua, fumi, velocità P1–P5, radiatore), storico, flag di scrittura da pagina; pulizia e preparazione del repository pubblico.

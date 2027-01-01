@@ -1,0 +1,203 @@
+# ---------------------------------------------------------------------------
+# Caldaia Edilkamin Calgary via seriale (ESP32-S3, protocollo Omnicard)
+# Snippet di configurazione Home Assistant: unire in configuration.yaml
+# (o in un package). Sostituisci <ESP32_IP> con l'IP del tuo ESP32-S3.
+# Vedi ha/README.md per l'installazione completa.
+# ---------------------------------------------------------------------------
+
+input_boolean:
+  caldaia_seriale_stato:
+    name: Caldaia accesa (seriale)
+    icon: mdi:fire
+  log_caldaia:
+    name: Log caldaia (temporaneo)
+    icon: mdi:notebook
+  caldaia_modifica_abilitata:
+    name: Caldaia - abilita modifica parametri
+    icon: mdi:lock-open-variant-outline
+
+input_select:
+  caldaia_parametro:
+    name: Caldaia parametro da scrivere
+    options:
+      - "Air P1 (0x0030, u8)"
+      - "Air P2 (0x0031, u8)"
+      - "Air P3 (0x0032, u8)"
+      - "Air P4 (0x0033, u8)"
+      - "Air P5 (0x0034, u8)"
+      - "Air 1Low (0x00C6, u8)"
+      - "Air 2Low (0x00C7, u8)"
+      - "Air 3Low (0x00C8, u8)"
+      - "Air 4Low (0x00C9, u8)"
+      - "Air 5Low (0x00CA, u8)"
+      - "Air 1High (0x00CB, u8)"
+      - "Air 2High (0x00CC, u8)"
+      - "Air 3High (0x00CD, u8)"
+      - "Air 4High (0x00CE, u8)"
+      - "Air 5High (0x00CF, u8)"
+      - "F.smoke OFF (0x0037, u8)"
+      - "Pellet P1 (0x0095, u16)"
+      - "Pellet P2 (0x0097, u16)"
+      - "Pellet P3 (0x0099, u16)"
+      - "Pellet P4 (0x009B, u16)"
+      - "Pellet P5 (0x009D, u16)"
+      - "Pellet AC (0x009F, u16)"
+      - "Pellet AR (0x00A1, u16)"
+      - "Pellet PW (0x00A3, u16)"
+      - "Pellet P1L (0x00A5, u16)"
+      - "Pellet P2L (0x00A7, u16)"
+      - "Pellet P3L (0x00A9, u16)"
+      - "Pellet P4L (0x00AB, u16)"
+      - "Pellet P5L (0x00AD, u16)"
+      - "Pellet P1H (0x00AF, u16)"
+      - "Pellet P2H (0x00B1, u16)"
+      - "Pellet P3H (0x00B3, u16)"
+      - "Pellet P4H (0x00B5, u16)"
+      - "Pellet P5H (0x00B7, u16)"
+      - "Coclea MAX (0x00B9, u16)"
+      - "PASCAL P1 (0x00D0, u16)"
+      - "PASCAL P2 (0x00D2, u16)"
+      - "PASCAL P3 (0x00D4, u16)"
+      - "PASCAL P4 (0x00D6, u16)"
+      - "PASCAL P5 (0x00D8, u16)"
+      - "PASCAL clock (0x00DB, u8)"
+      - "PASCAL caldo (0x00DC, u8)"
+      - "AC min (0x00DD, u16)"
+      - "AC max (0x00DF, u16)"
+      - "Temp Test 1 (0x00BB, u16)"
+      - "Temp Test 2 (0x00BD, u16)"
+      - "Temp Test 3 (0x00BF, u16)"
+      - "Temp Test 4 (0x00C1, u16)"
+      - "Temp Test 5 (0x00C3, u16)"
+      - "Time Reg. (0x00C5, u8)"
+      - "Wash Timer 1 (0x0104, u16)"
+      - "Wash Timer 2 (0x0106, u16)"
+      - "Wash Timer 3 (0x0108, u16)"
+      - "Wash Timer 4 (0x010A, u16)"
+      - "Wash Timer 5 (0x010C, u16)"
+      - "Wash Time 1 (0x010E, u8)"
+      - "Wash Time 2 (0x010F, u8)"
+      - "Wash Time 3 (0x0110, u8)"
+      - "Wash Time 4 (0x0111, u8)"
+      - "Wash Time 5 (0x0112, u8)"
+      - "Plus 1 timer (0x0113, u16)"
+      - "Plus 2 timer (0x0115, u16)"
+      - "Plus 3 timer (0x0117, u16)"
+      - "Plus 4 timer (0x0119, u16)"
+      - "Plus 5 timer (0x011B, u16)"
+      - "Plus 1 time (0x011D, u16)"
+      - "Plus 2 time (0x011F, u16)"
+      - "Plus 3 time (0x0121, u16)"
+      - "Plus 4 time (0x0123, u16)"
+      - "Plus 5 time (0x0125, u16)"
+      - "Delta P2 (0x0139, u16)"
+      - "Delta P3 (0x013B, u16)"
+      - "Delta P4 (0x013D, u16)"
+      - "Delta P5 (0x013F, u16)"
+      - "Delta S. (0x0023, u16)"
+      - "T.Start (0x0025, u16)"
+      - "T.Stop (0x0027, u16)"
+      - "T.max E. (0x00E2, u16)"
+      - "WARMUP TIME (0x0154, u8)"
+      - "TIME UP POWER (0x0155, u8)"
+      - "TIME DN POWER (0x0156, u8)"
+      - "TIMEOUT ECO (0x014A, u8)"
+      - "Time Fan OFF (0x014B, u16)"
+      - "START PUMP (0x0141, u16)"
+      - "STOP PUMP (0x0143, u16)"
+      - "LOAD 2C T.MAX (0x0150, u16)"
+      - "LOAD 2C TIME (0x0152, u16)"
+      - "COCLEA 2 WORK (0x0157, u8)"
+      - "Corrente Min (0x0160, u16)"
+      - "Corrente Max (0x0162, u16)"
+      - "Brake Time (0x0165, u8)"
+      - "Riserva pellet (0x0137, u8)"
+      - "Serv.UTE (0x00E4, u16)"
+      - "Termostato esterno (0x016A, u8)"
+      - "Door open / T.MAX H2O (90) (0x012F, u8)"
+      - "Load Pel (s) (0x0133, u8)"
+      - "AC Final Wash (s) (0x0135, u8)"
+      - "Clock CLR / Time Go C1 (0x0138, u8)"
+      - "CO CLIMA DELTA (°C) (0x0145, u8)"
+      - "Param 0x0146 (0x0146, u8)"
+      - "Param 0x0148 (0x0148, u8)"
+      - "STOP ECO.T. (0x014D, u8)"
+      - "BUZZER (0x014E, u8)"
+      - "Flag 0x014F (0x014F, u8)"
+    icon: mdi:tune
+
+input_number:
+  caldaia_valore_parametro:
+    name: "Caldaia valore parametro (decimale)"
+    min: 0
+    max: 65535
+    step: 1
+    mode: box
+    icon: mdi:counter
+
+template:
+  - sensor:
+      - name: "Stato Caldaia"
+        unique_id: stato_caldaia
+        state: "{{ 'ON' if is_state('switch.caldaia_seriale', 'on') else 'OFF' }}"
+        availability: "{{ has_value('switch.caldaia_seriale') }}"
+        icon: mdi:radiator
+  - switch:
+      - name: "Caldaia seriale"
+        unique_id: caldaia_seriale
+        state: "{{ is_state('input_boolean.caldaia_seriale_stato', 'on') }}"
+        turn_on:
+          - action: rest_command.caldaia_on
+          - delay: "00:00:00.5"
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.caldaia_seriale_stato
+        turn_off:
+          - action: rest_command.caldaia_off
+          - delay: "00:00:00.5"
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.caldaia_seriale_stato
+        icon: mdi:fire
+
+# ON:  @E000EWB0101!!\r   OFF: @E000EWB0100!!\r   (protocollo Omnicard, 9600 8N1)
+rest_command:
+  caldaia_on:
+    url: "http://<ESP32_IP>/api/sendhex?h=40453030304557423031303121210D"
+    timeout: 10
+  caldaia_off:
+    url: "http://<ESP32_IP>/api/sendhex?h=40453030304557423031303021210D"
+    timeout: 10
+
+shell_command:
+  caldaia_poll: "python3 /config/scripts/caldaia_poll.py"
+  caldaia_write_param: "python3 /config/scripts/caldaia_write_param.py '{{ parametro }}' {{ valore }}"
+  caldaia_sync_clock: "python3 /config/scripts/caldaia_sync_clock.py"
+  caldaia_param_read: "python3 /config/scripts/caldaia_param_read.py"
+
+script:
+  caldaia_scrivi_parametro:
+    alias: Caldaia - scrivi parametro (decimale)
+    description: Scrive un singolo parametro EEPROM col valore decimale scelto (solo se il flag di modifica e' ON)
+    sequence:
+      - action: shell_command.caldaia_write_param
+        data:
+          parametro: "{{ states('input_select.caldaia_parametro') }}"
+          valore: "{{ states('input_number.caldaia_valore_parametro') | int(0) }}"
+    mode: single
+  caldaia_scrivi_diretto:
+    alias: Caldaia - scrivi parametro diretto (da tabella)
+    description: Scrive un parametro EEPROM col valore passato (usato dalla tabella editabile)
+    fields:
+      parametro:
+        description: "es. Air P1 (0x0030, u8)"
+        required: true
+      valore:
+        description: valore decimale
+        required: true
+    sequence:
+      - action: shell_command.caldaia_write_param
+        data:
+          parametro: "{{ parametro }}"
+          valore: "{{ valore | int(0) }}"
+    mode: single
