@@ -1,0 +1,677 @@
+==============================================================================
+EDILKAMIN CALGARY 24 kW (scheda LINX LX-64-AIR) — ELENCO COMPLETO PARAMETRI
+Protocollo Omnicard — seriale TTL 5V 9600 8N1 (ASCII)
+Generato il 01/01/2027 15:50 — valori attuali dalla scheda (01/01/2027 15:49:00)
+==============================================================================
+
+SINTASSI DEI COMANDI (tutti i frame terminano con CR = \r):
+  LETTURA  : @E<addr4 hex>RB<len2 hex>!!\r
+             len = 01 (1 byte, u8) oppure 02 (2 byte, u16 little-endian)
+             Risposta: @E<addr4>WB<len2><dati hex><stato2>\r   (stato 00 = OK)
+             Esempio:  @E0030RB01!!\r  ->  @E0030WB011900\r  (valore 0x19 = 25)
+  SCRITTURA: @E<addr4 hex>WB<len2 hex><dati hex>!!\r
+             Dati = nuovo valore in esadecimale (u16 little-endian: prima il byte basso)
+             Esempio:  @E0030WB0119!!\r (scrive 25 = 0x19)
+             ACK: @E<addr4>\x06<stato2>\r   (stato 00 = OK)
+             Esempio u16: 180 decimale = 0x00B4 -> byte B4 00 -> @E0095WB02B400!!\r
+
+TRAMITE ESP32 (firmware rs485_probe):
+  GET /api/send?t=<frame ASCII urlencoded>   oppure
+  GET /api/sendhex?h=<frame in hex>          (es. 40453030304552303121210D = @E0000RB01!!\r)
+  GET /api/log  per leggere la risposta;  GET /api/clear per pulire il log
+
+ATTENZIONE:
+  - Scrivere SOLO con flag di modifica attivo, backup EEPROM, un parametro alla volta e verifica
+    di rilettura. Rispettare i limiti di sicurezza (vedi ha/scripts/caldaia_write_param.py, LIM).
+  - Parametri di combustione (pellet, aria, Pascal, Temp Test): NON modificarli senza analizzatore
+    fumi e competenze adeguate; valori errati possono essere pericolosi.
+  - I valori attuali sono una fotografia del momento e possono cambiare (runtime, contatori, orologio).
+  - Per il comando ON/OFF caldaia: @E000EWB0101!!\r = ON, @E000EWB0100!!\r = OFF
+    (serve 0x016A = 0, termostato esterno disattivato); orologio: tipo Y (vedi docs/protocollo-omnicard.md).
+
+==============================================================================
+SEZIONE: Combustione · aria · potenza
+==============================================================================
+
+0x0030  Air P1  [u8, 1 byte]
+  Valore attuale: 25 (0x19)
+  Spiegazione   : portata ventola fumi obiettivo per potenza
+  Lettura ASCII : @E0030RB01!!\r
+  Scrittura     : @E0030WB0119!!\r   (esempio con valore attuale; sostituire 19 con il nuovo valore esadecimale)
+
+0x0031  Air P2  [u8, 1 byte]
+  Valore attuale: 28 (0x1C)
+  Spiegazione   : portata ventola fumi obiettivo per potenza
+  Lettura ASCII : @E0031RB01!!\r
+  Scrittura     : @E0031WB011C!!\r   (esempio con valore attuale; sostituire 1C con il nuovo valore esadecimale)
+
+0x0032  Air P3  [u8, 1 byte]
+  Valore attuale: 31 (0x1F)
+  Spiegazione   : portata ventola fumi obiettivo per potenza
+  Lettura ASCII : @E0032RB01!!\r
+  Scrittura     : @E0032WB011F!!\r   (esempio con valore attuale; sostituire 1F con il nuovo valore esadecimale)
+
+0x0033  Air P4  [u8, 1 byte]
+  Valore attuale: 35 (0x23)
+  Spiegazione   : portata ventola fumi obiettivo per potenza
+  Lettura ASCII : @E0033RB01!!\r
+  Scrittura     : @E0033WB0123!!\r   (esempio con valore attuale; sostituire 23 con il nuovo valore esadecimale)
+
+0x0034  Air P5  [u8, 1 byte]
+  Valore attuale: 38 (0x26)
+  Spiegazione   : portata ventola fumi obiettivo per potenza
+  Lettura ASCII : @E0034RB01!!\r
+  Scrittura     : @E0034WB0126!!\r   (esempio con valore attuale; sostituire 26 con il nuovo valore esadecimale)
+
+0x00C6  Air 1Low  [u8, 1 byte]
+  Valore attuale: 23 (0x17)
+  Spiegazione   : ventola al limite basso dell'autoregolazione
+  Lettura ASCII : @E00C6RB01!!\r
+  Scrittura     : @E00C6WB0117!!\r   (esempio con valore attuale; sostituire 17 con il nuovo valore esadecimale)
+
+0x00C7  Air 2Low  [u8, 1 byte]
+  Valore attuale: 25 (0x19)
+  Spiegazione   : ventola al limite basso dell'autoregolazione
+  Lettura ASCII : @E00C7RB01!!\r
+  Scrittura     : @E00C7WB0119!!\r   (esempio con valore attuale; sostituire 19 con il nuovo valore esadecimale)
+
+0x00C8  Air 3Low  [u8, 1 byte]
+  Valore attuale: 29 (0x1D)
+  Spiegazione   : ventola al limite basso dell'autoregolazione
+  Lettura ASCII : @E00C8RB01!!\r
+  Scrittura     : @E00C8WB011D!!\r   (esempio con valore attuale; sostituire 1D con il nuovo valore esadecimale)
+
+0x00C9  Air 4Low  [u8, 1 byte]
+  Valore attuale: 32 (0x20)
+  Spiegazione   : ventola al limite basso dell'autoregolazione
+  Lettura ASCII : @E00C9RB01!!\r
+  Scrittura     : @E00C9WB0120!!\r   (esempio con valore attuale; sostituire 20 con il nuovo valore esadecimale)
+
+0x00CA  Air 5Low  [u8, 1 byte]
+  Valore attuale: 36 (0x24)
+  Spiegazione   : ventola al limite basso dell'autoregolazione
+  Lettura ASCII : @E00CARB01!!\r
+  Scrittura     : @E00CAWB0124!!\r   (esempio con valore attuale; sostituire 24 con il nuovo valore esadecimale)
+
+0x00CB  Air 1High  [u8, 1 byte]
+  Valore attuale: 28 (0x1C)
+  Spiegazione   : ventola al limite alto dell'autoregolazione
+  Lettura ASCII : @E00CBRB01!!\r
+  Scrittura     : @E00CBWB011C!!\r   (esempio con valore attuale; sostituire 1C con il nuovo valore esadecimale)
+
+0x00CC  Air 2High  [u8, 1 byte]
+  Valore attuale: 31 (0x1F)
+  Spiegazione   : ventola al limite alto dell'autoregolazione
+  Lettura ASCII : @E00CCRB01!!\r
+  Scrittura     : @E00CCWB011F!!\r   (esempio con valore attuale; sostituire 1F con il nuovo valore esadecimale)
+
+0x00CD  Air 3High  [u8, 1 byte]
+  Valore attuale: 35 (0x23)
+  Spiegazione   : ventola al limite alto dell'autoregolazione
+  Lettura ASCII : @E00CDRB01!!\r
+  Scrittura     : @E00CDWB0123!!\r   (esempio con valore attuale; sostituire 23 con il nuovo valore esadecimale)
+
+0x00CE  Air 4High  [u8, 1 byte]
+  Valore attuale: 40 (0x28)
+  Spiegazione   : ventola al limite alto dell'autoregolazione
+  Lettura ASCII : @E00CERB01!!\r
+  Scrittura     : @E00CEWB0128!!\r   (esempio con valore attuale; sostituire 28 con il nuovo valore esadecimale)
+
+0x00CF  Air 5High  [u8, 1 byte]
+  Valore attuale: 44 (0x2C)
+  Spiegazione   : ventola al limite alto dell'autoregolazione
+  Lettura ASCII : @E00CFRB01!!\r
+  Scrittura     : @E00CFWB012C!!\r   (esempio con valore attuale; sostituire 2C con il nuovo valore esadecimale)
+
+0x0037  F.smoke OFF  [u8, 1 byte]
+  Valore attuale: 90 (0x5A)
+  Spiegazione   : ventola in spegnimento
+  Lettura ASCII : @E0037RB01!!\r
+  Scrittura     : @E0037WB015A!!\r   (esempio con valore attuale; sostituire 5A con il nuovo valore esadecimale)
+
+0x00D0  PASCAL P1  [u16, 2 byte]
+  Valore attuale: 80 (0x0050; byte little-endian 50 00)
+  Spiegazione   : depressione obiettivo in camera per potenza
+  Lettura ASCII : @E00D0RB02!!\r
+  Scrittura     : @E00D0WB025000!!\r   (esempio con valore attuale; sostituire 5000 con il nuovo valore little-endian a 2 byte)
+
+0x00D2  PASCAL P2  [u16, 2 byte]
+  Valore attuale: 100 (0x0064; byte little-endian 64 00)
+  Spiegazione   : depressione obiettivo in camera per potenza
+  Lettura ASCII : @E00D2RB02!!\r
+  Scrittura     : @E00D2WB026400!!\r   (esempio con valore attuale; sostituire 6400 con il nuovo valore little-endian a 2 byte)
+
+0x00D4  PASCAL P3  [u16, 2 byte]
+  Valore attuale: 120 (0x0078; byte little-endian 78 00)
+  Spiegazione   : depressione obiettivo in camera per potenza
+  Lettura ASCII : @E00D4RB02!!\r
+  Scrittura     : @E00D4WB027800!!\r   (esempio con valore attuale; sostituire 7800 con il nuovo valore little-endian a 2 byte)
+
+0x00D6  PASCAL P4  [u16, 2 byte]
+  Valore attuale: 140 (0x008C; byte little-endian 8C 00)
+  Spiegazione   : depressione obiettivo in camera per potenza
+  Lettura ASCII : @E00D6RB02!!\r
+  Scrittura     : @E00D6WB028C00!!\r   (esempio con valore attuale; sostituire 8C00 con il nuovo valore little-endian a 2 byte)
+
+0x00D8  PASCAL P5  [u16, 2 byte]
+  Valore attuale: 160 (0x00A0; byte little-endian A0 00)
+  Spiegazione   : depressione obiettivo in camera per potenza
+  Lettura ASCII : @E00D8RB02!!\r
+  Scrittura     : @E00D8WB02A000!!\r   (esempio con valore attuale; sostituire A000 con il nuovo valore little-endian a 2 byte)
+
+0x00DB  PASCAL clock  [u8, 1 byte]
+  Valore attuale: 40 (0x28)
+  Spiegazione   : riferimenti bassi
+  Lettura ASCII : @E00DBRB01!!\r
+  Scrittura     : @E00DBWB0128!!\r   (esempio con valore attuale; sostituire 28 con il nuovo valore esadecimale)
+
+0x00DC  PASCAL caldo  [u8, 1 byte]
+  Valore attuale: 40 (0x28)
+  Spiegazione   : riferimenti bassi
+  Lettura ASCII : @E00DCRB01!!\r
+  Scrittura     : @E00DCWB0128!!\r   (esempio con valore attuale; sostituire 28 con il nuovo valore esadecimale)
+
+0x00DD  AC min  [u16, 2 byte]
+  Valore attuale: 230 (0x00E6; byte little-endian E6 00)
+  Spiegazione   : finestra pressione in accensione (allarme flusso aria fuori)
+  Lettura ASCII : @E00DDRB02!!\r
+  Scrittura     : @E00DDWB02E600!!\r   (esempio con valore attuale; sostituire E600 con il nuovo valore little-endian a 2 byte)
+
+0x00DF  AC max  [u16, 2 byte]
+  Valore attuale: 330 (0x014A; byte little-endian 4A 01)
+  Spiegazione   : finestra pressione in accensione (allarme flusso aria fuori)
+  Lettura ASCII : @E00DFRB02!!\r
+  Scrittura     : @E00DFWB024A01!!\r   (esempio con valore attuale; sostituire 4A01 con il nuovo valore little-endian a 2 byte)
+
+0x00BB  Temp Test 1  [u16, 2 byte]
+  Valore attuale: 110 (0x006E; byte little-endian 6E 00)
+  Spiegazione   : soglie temperatura della regolazione automatica
+  Lettura ASCII : @E00BBRB02!!\r
+  Scrittura     : @E00BBWB026E00!!\r   (esempio con valore attuale; sostituire 6E00 con il nuovo valore little-endian a 2 byte)
+
+0x00BD  Temp Test 2  [u16, 2 byte]
+  Valore attuale: 130 (0x0082; byte little-endian 82 00)
+  Spiegazione   : soglie temperatura della regolazione automatica
+  Lettura ASCII : @E00BDRB02!!\r
+  Scrittura     : @E00BDWB028200!!\r   (esempio con valore attuale; sostituire 8200 con il nuovo valore little-endian a 2 byte)
+
+0x00BF  Temp Test 3  [u16, 2 byte]
+  Valore attuale: 150 (0x0096; byte little-endian 96 00)
+  Spiegazione   : soglie temperatura della regolazione automatica
+  Lettura ASCII : @E00BFRB02!!\r
+  Scrittura     : @E00BFWB029600!!\r   (esempio con valore attuale; sostituire 9600 con il nuovo valore little-endian a 2 byte)
+
+0x00C1  Temp Test 4  [u16, 2 byte]
+  Valore attuale: 175 (0x00AF; byte little-endian AF 00)
+  Spiegazione   : soglie temperatura della regolazione automatica
+  Lettura ASCII : @E00C1RB02!!\r
+  Scrittura     : @E00C1WB02AF00!!\r   (esempio con valore attuale; sostituire AF00 con il nuovo valore little-endian a 2 byte)
+
+0x00C3  Temp Test 5  [u16, 2 byte]
+  Valore attuale: 210 (0x00D2; byte little-endian D2 00)
+  Spiegazione   : soglie temperatura della regolazione automatica
+  Lettura ASCII : @E00C3RB02!!\r
+  Scrittura     : @E00C3WB02D200!!\r   (esempio con valore attuale; sostituire D200 con il nuovo valore little-endian a 2 byte)
+
+0x00C5  Time Reg.  [u8, 1 byte]
+  Valore attuale: 60 (0x3C)
+  Spiegazione   : intervallo di regolazione (s)
+  Lettura ASCII : @E00C5RB01!!\r
+  Scrittura     : @E00C5WB013C!!\r   (esempio con valore attuale; sostituire 3C con il nuovo valore esadecimale)
+
+0x0095  Pellet P1  [u16, 2 byte]
+  Valore attuale: 180 (0x00B4; byte little-endian B4 00)
+  Spiegazione   : pellet nominale per potenza (×10: 180 = 18,0 %)
+  Lettura ASCII : @E0095RB02!!\r
+  Scrittura     : @E0095WB02B400!!\r   (esempio con valore attuale; sostituire B400 con il nuovo valore little-endian a 2 byte)
+
+0x0097  Pellet P2  [u16, 2 byte]
+  Valore attuale: 310 (0x0136; byte little-endian 36 01)
+  Spiegazione   : pellet nominale per potenza (×10: 180 = 18,0 %)
+  Lettura ASCII : @E0097RB02!!\r
+  Scrittura     : @E0097WB023601!!\r   (esempio con valore attuale; sostituire 3601 con il nuovo valore little-endian a 2 byte)
+
+0x0099  Pellet P3  [u16, 2 byte]
+  Valore attuale: 440 (0x01B8; byte little-endian B8 01)
+  Spiegazione   : pellet nominale per potenza (×10: 180 = 18,0 %)
+  Lettura ASCII : @E0099RB02!!\r
+  Scrittura     : @E0099WB02B801!!\r   (esempio con valore attuale; sostituire B801 con il nuovo valore little-endian a 2 byte)
+
+0x009B  Pellet P4  [u16, 2 byte]
+  Valore attuale: 570 (0x023A; byte little-endian 3A 02)
+  Spiegazione   : pellet nominale per potenza (×10: 180 = 18,0 %)
+  Lettura ASCII : @E009BRB02!!\r
+  Scrittura     : @E009BWB023A02!!\r   (esempio con valore attuale; sostituire 3A02 con il nuovo valore little-endian a 2 byte)
+
+0x009D  Pellet P5  [u16, 2 byte]
+  Valore attuale: 700 (0x02BC; byte little-endian BC 02)
+  Spiegazione   : pellet nominale per potenza (×10: 180 = 18,0 %)
+  Lettura ASCII : @E009DRB02!!\r
+  Scrittura     : @E009DWB02BC02!!\r   (esempio con valore attuale; sostituire BC02 con il nuovo valore little-endian a 2 byte)
+
+0x009F  Pellet AC  [u16, 2 byte]
+  Valore attuale: 200 (0x00C8; byte little-endian C8 00)
+  Spiegazione   : accensione / autoregolazione / pre-warm (×10)
+  Lettura ASCII : @E009FRB02!!\r
+  Scrittura     : @E009FWB02C800!!\r   (esempio con valore attuale; sostituire C800 con il nuovo valore little-endian a 2 byte)
+
+0x00A1  Pellet AR  [u16, 2 byte]
+  Valore attuale: 300 (0x012C; byte little-endian 2C 01)
+  Spiegazione   : accensione / autoregolazione / pre-warm (×10)
+  Lettura ASCII : @E00A1RB02!!\r
+  Scrittura     : @E00A1WB022C01!!\r   (esempio con valore attuale; sostituire 2C01 con il nuovo valore little-endian a 2 byte)
+
+0x00A3  Pellet PW  [u16, 2 byte]
+  Valore attuale: 550 (0x0226; byte little-endian 26 02)
+  Spiegazione   : accensione / autoregolazione / pre-warm (×10)
+  Lettura ASCII : @E00A3RB02!!\r
+  Scrittura     : @E00A3WB022602!!\r   (esempio con valore attuale; sostituire 2602 con il nuovo valore little-endian a 2 byte)
+
+0x00A5  Pellet P1L  [u16, 2 byte]
+  Valore attuale: 150 (0x0096; byte little-endian 96 00)
+  Spiegazione   : pellet minimo autoregolazione (×10)
+  Lettura ASCII : @E00A5RB02!!\r
+  Scrittura     : @E00A5WB029600!!\r   (esempio con valore attuale; sostituire 9600 con il nuovo valore little-endian a 2 byte)
+
+0x00A7  Pellet P2L  [u16, 2 byte]
+  Valore attuale: 260 (0x0104; byte little-endian 04 01)
+  Spiegazione   : pellet minimo autoregolazione (×10)
+  Lettura ASCII : @E00A7RB02!!\r
+  Scrittura     : @E00A7WB020401!!\r   (esempio con valore attuale; sostituire 0401 con il nuovo valore little-endian a 2 byte)
+
+0x00A9  Pellet P3L  [u16, 2 byte]
+  Valore attuale: 370 (0x0172; byte little-endian 72 01)
+  Spiegazione   : pellet minimo autoregolazione (×10)
+  Lettura ASCII : @E00A9RB02!!\r
+  Scrittura     : @E00A9WB027201!!\r   (esempio con valore attuale; sostituire 7201 con il nuovo valore little-endian a 2 byte)
+
+0x00AB  Pellet P4L  [u16, 2 byte]
+  Valore attuale: 480 (0x01E0; byte little-endian E0 01)
+  Spiegazione   : pellet minimo autoregolazione (×10)
+  Lettura ASCII : @E00ABRB02!!\r
+  Scrittura     : @E00ABWB02E001!!\r   (esempio con valore attuale; sostituire E001 con il nuovo valore little-endian a 2 byte)
+
+0x00AD  Pellet P5L  [u16, 2 byte]
+  Valore attuale: 600 (0x0258; byte little-endian 58 02)
+  Spiegazione   : pellet minimo autoregolazione (×10)
+  Lettura ASCII : @E00ADRB02!!\r
+  Scrittura     : @E00ADWB025802!!\r   (esempio con valore attuale; sostituire 5802 con il nuovo valore little-endian a 2 byte)
+
+0x00AF  Pellet P1H  [u16, 2 byte]
+  Valore attuale: 220 (0x00DC; byte little-endian DC 00)
+  Spiegazione   : pellet massimo autoregolazione (×10)
+  Lettura ASCII : @E00AFRB02!!\r
+  Scrittura     : @E00AFWB02DC00!!\r   (esempio con valore attuale; sostituire DC00 con il nuovo valore little-endian a 2 byte)
+
+0x00B1  Pellet P2H  [u16, 2 byte]
+  Valore attuale: 320 (0x0140; byte little-endian 40 01)
+  Spiegazione   : pellet massimo autoregolazione (×10)
+  Lettura ASCII : @E00B1RB02!!\r
+  Scrittura     : @E00B1WB024001!!\r   (esempio con valore attuale; sostituire 4001 con il nuovo valore little-endian a 2 byte)
+
+0x00B3  Pellet P3H  [u16, 2 byte]
+  Valore attuale: 480 (0x01E0; byte little-endian E0 01)
+  Spiegazione   : pellet massimo autoregolazione (×10)
+  Lettura ASCII : @E00B3RB02!!\r
+  Scrittura     : @E00B3WB02E001!!\r   (esempio con valore attuale; sostituire E001 con il nuovo valore little-endian a 2 byte)
+
+0x00B5  Pellet P4H  [u16, 2 byte]
+  Valore attuale: 620 (0x026C; byte little-endian 6C 02)
+  Spiegazione   : pellet massimo autoregolazione (×10)
+  Lettura ASCII : @E00B5RB02!!\r
+  Scrittura     : @E00B5WB026C02!!\r   (esempio con valore attuale; sostituire 6C02 con il nuovo valore little-endian a 2 byte)
+
+0x00B7  Pellet P5H  [u16, 2 byte]
+  Valore attuale: 700 (0x02BC; byte little-endian BC 02)
+  Spiegazione   : pellet massimo autoregolazione (×10)
+  Lettura ASCII : @E00B7RB02!!\r
+  Scrittura     : @E00B7WB02BC02!!\r   (esempio con valore attuale; sostituire BC02 con il nuovo valore little-endian a 2 byte)
+
+0x00B9  Coclea MAX  [u16, 2 byte]
+  Valore attuale: 850 (0x0352; byte little-endian 52 03)
+  Spiegazione   : limite massimo coclea (×10: 850 = 85%)
+  Lettura ASCII : @E00B9RB02!!\r
+  Scrittura     : @E00B9WB025203!!\r   (esempio con valore attuale; sostituire 5203 con il nuovo valore little-endian a 2 byte)
+
+0x0104  Wash Timer 1  [u16, 2 byte]
+  Valore attuale: 1200 (0x04B0; byte little-endian B0 04)
+  Spiegazione   : intervallo wash per potenza (s: 1200/1200/900/900/600 = 20/20/15/15/10 min)
+  Lettura ASCII : @E0104RB02!!\r
+  Scrittura     : @E0104WB02B004!!\r   (esempio con valore attuale; sostituire B004 con il nuovo valore little-endian a 2 byte)
+
+0x0106  Wash Timer 2  [u16, 2 byte]
+  Valore attuale: 1200 (0x04B0; byte little-endian B0 04)
+  Spiegazione   : intervallo wash per potenza (s: 1200/1200/900/900/600 = 20/20/15/15/10 min)
+  Lettura ASCII : @E0106RB02!!\r
+  Scrittura     : @E0106WB02B004!!\r   (esempio con valore attuale; sostituire B004 con il nuovo valore little-endian a 2 byte)
+
+0x0108  Wash Timer 3  [u16, 2 byte]
+  Valore attuale: 900 (0x0384; byte little-endian 84 03)
+  Spiegazione   : intervallo wash per potenza (s: 1200/1200/900/900/600 = 20/20/15/15/10 min)
+  Lettura ASCII : @E0108RB02!!\r
+  Scrittura     : @E0108WB028403!!\r   (esempio con valore attuale; sostituire 8403 con il nuovo valore little-endian a 2 byte)
+
+0x010A  Wash Timer 4  [u16, 2 byte]
+  Valore attuale: 900 (0x0384; byte little-endian 84 03)
+  Spiegazione   : intervallo wash per potenza (s: 1200/1200/900/900/600 = 20/20/15/15/10 min)
+  Lettura ASCII : @E010ARB02!!\r
+  Scrittura     : @E010AWB028403!!\r   (esempio con valore attuale; sostituire 8403 con il nuovo valore little-endian a 2 byte)
+
+0x010C  Wash Timer 5  [u16, 2 byte]
+  Valore attuale: 600 (0x0258; byte little-endian 58 02)
+  Spiegazione   : intervallo wash per potenza (s: 1200/1200/900/900/600 = 20/20/15/15/10 min)
+  Lettura ASCII : @E010CRB02!!\r
+  Scrittura     : @E010CWB025802!!\r   (esempio con valore attuale; sostituire 5802 con il nuovo valore little-endian a 2 byte)
+
+0x010E  Wash Time 1  [u8, 1 byte]
+  Valore attuale: 10 (0x0A)
+  Spiegazione   : durata wash per potenza (s)
+  Lettura ASCII : @E010ERB01!!\r
+  Scrittura     : @E010EWB010A!!\r   (esempio con valore attuale; sostituire 0A con il nuovo valore esadecimale)
+
+0x010F  Wash Time 2  [u8, 1 byte]
+  Valore attuale: 15 (0x0F)
+  Spiegazione   : durata wash per potenza (s)
+  Lettura ASCII : @E010FRB01!!\r
+  Scrittura     : @E010FWB010F!!\r   (esempio con valore attuale; sostituire 0F con il nuovo valore esadecimale)
+
+0x0110  Wash Time 3  [u8, 1 byte]
+  Valore attuale: 10 (0x0A)
+  Spiegazione   : durata wash per potenza (s)
+  Lettura ASCII : @E0110RB01!!\r
+  Scrittura     : @E0110WB010A!!\r   (esempio con valore attuale; sostituire 0A con il nuovo valore esadecimale)
+
+0x0111  Wash Time 4  [u8, 1 byte]
+  Valore attuale: 15 (0x0F)
+  Spiegazione   : durata wash per potenza (s)
+  Lettura ASCII : @E0111RB01!!\r
+  Scrittura     : @E0111WB010F!!\r   (esempio con valore attuale; sostituire 0F con il nuovo valore esadecimale)
+
+0x0112  Wash Time 5  [u8, 1 byte]
+  Valore attuale: 10 (0x0A)
+  Spiegazione   : durata wash per potenza (s)
+  Lettura ASCII : @E0112RB01!!\r
+  Scrittura     : @E0112WB010A!!\r   (esempio con valore attuale; sostituire 0A con il nuovo valore esadecimale)
+
+0x0113  Plus 1 timer  [u16, 2 byte]
+  Valore attuale: 1800 (0x0708; byte little-endian 08 07)
+  Spiegazione   : intervallo Plus (s: 1800 = 30 min)
+  Lettura ASCII : @E0113RB02!!\r
+  Scrittura     : @E0113WB020807!!\r   (esempio con valore attuale; sostituire 0807 con il nuovo valore little-endian a 2 byte)
+
+0x0115  Plus 2 timer  [u16, 2 byte]
+  Valore attuale: 1800 (0x0708; byte little-endian 08 07)
+  Spiegazione   : intervallo Plus (s: 1800 = 30 min)
+  Lettura ASCII : @E0115RB02!!\r
+  Scrittura     : @E0115WB020807!!\r   (esempio con valore attuale; sostituire 0807 con il nuovo valore little-endian a 2 byte)
+
+0x0117  Plus 3 timer  [u16, 2 byte]
+  Valore attuale: 1800 (0x0708; byte little-endian 08 07)
+  Spiegazione   : intervallo Plus (s: 1800 = 30 min)
+  Lettura ASCII : @E0117RB02!!\r
+  Scrittura     : @E0117WB020807!!\r   (esempio con valore attuale; sostituire 0807 con il nuovo valore little-endian a 2 byte)
+
+0x0119  Plus 4 timer  [u16, 2 byte]
+  Valore attuale: 1800 (0x0708; byte little-endian 08 07)
+  Spiegazione   : intervallo Plus (s: 1800 = 30 min)
+  Lettura ASCII : @E0119RB02!!\r
+  Scrittura     : @E0119WB020807!!\r   (esempio con valore attuale; sostituire 0807 con il nuovo valore little-endian a 2 byte)
+
+0x011B  Plus 5 timer  [u16, 2 byte]
+  Valore attuale: 1800 (0x0708; byte little-endian 08 07)
+  Spiegazione   : intervallo Plus (s: 1800 = 30 min)
+  Lettura ASCII : @E011BRB02!!\r
+  Scrittura     : @E011BWB020807!!\r   (esempio con valore attuale; sostituire 0807 con il nuovo valore little-endian a 2 byte)
+
+0x011D  Plus 1 time  [u16, 2 byte]
+  Valore attuale: 40 (0x0028; byte little-endian 28 00)
+  Spiegazione   : durata impulso Plus (s)
+  Lettura ASCII : @E011DRB02!!\r
+  Scrittura     : @E011DWB022800!!\r   (esempio con valore attuale; sostituire 2800 con il nuovo valore little-endian a 2 byte)
+
+0x011F  Plus 2 time  [u16, 2 byte]
+  Valore attuale: 60 (0x003C; byte little-endian 3C 00)
+  Spiegazione   : durata impulso Plus (s)
+  Lettura ASCII : @E011FRB02!!\r
+  Scrittura     : @E011FWB023C00!!\r   (esempio con valore attuale; sostituire 3C00 con il nuovo valore little-endian a 2 byte)
+
+0x0121  Plus 3 time  [u16, 2 byte]
+  Valore attuale: 80 (0x0050; byte little-endian 50 00)
+  Spiegazione   : durata impulso Plus (s)
+  Lettura ASCII : @E0121RB02!!\r
+  Scrittura     : @E0121WB025000!!\r   (esempio con valore attuale; sostituire 5000 con il nuovo valore little-endian a 2 byte)
+
+0x0123  Plus 4 time  [u16, 2 byte]
+  Valore attuale: 100 (0x0064; byte little-endian 64 00)
+  Spiegazione   : durata impulso Plus (s)
+  Lettura ASCII : @E0123RB02!!\r
+  Scrittura     : @E0123WB026400!!\r   (esempio con valore attuale; sostituire 6400 con il nuovo valore little-endian a 2 byte)
+
+0x0125  Plus 5 time  [u16, 2 byte]
+  Valore attuale: 120 (0x0078; byte little-endian 78 00)
+  Spiegazione   : durata impulso Plus (s)
+  Lettura ASCII : @E0125RB02!!\r
+  Scrittura     : @E0125WB027800!!\r   (esempio con valore attuale; sostituire 7800 con il nuovo valore little-endian a 2 byte)
+
+0x0139  Delta P2  [u16, 2 byte]
+  Valore attuale: 20 (0x0014; byte little-endian 14 00)
+  Spiegazione   : isteresi di cambio potenza (×10 °C)
+  Lettura ASCII : @E0139RB02!!\r
+  Scrittura     : @E0139WB021400!!\r   (esempio con valore attuale; sostituire 1400 con il nuovo valore little-endian a 2 byte)
+
+0x013B  Delta P3  [u16, 2 byte]
+  Valore attuale: 20 (0x0014; byte little-endian 14 00)
+  Spiegazione   : isteresi di cambio potenza (×10 °C)
+  Lettura ASCII : @E013BRB02!!\r
+  Scrittura     : @E013BWB021400!!\r   (esempio con valore attuale; sostituire 1400 con il nuovo valore little-endian a 2 byte)
+
+0x013D  Delta P4  [u16, 2 byte]
+  Valore attuale: 20 (0x0014; byte little-endian 14 00)
+  Spiegazione   : isteresi di cambio potenza (×10 °C)
+  Lettura ASCII : @E013DRB02!!\r
+  Scrittura     : @E013DWB021400!!\r   (esempio con valore attuale; sostituire 1400 con il nuovo valore little-endian a 2 byte)
+
+0x013F  Delta P5  [u16, 2 byte]
+  Valore attuale: 20 (0x0014; byte little-endian 14 00)
+  Spiegazione   : isteresi di cambio potenza (×10 °C)
+  Lettura ASCII : @E013FRB02!!\r
+  Scrittura     : @E013FWB021400!!\r   (esempio con valore attuale; sostituire 1400 con il nuovo valore little-endian a 2 byte)
+
+==============================================================================
+SEZIONE: Accensione · spegnimento · protezioni
+==============================================================================
+
+0x0023  Delta S.  [u16, 2 byte]
+  Valore attuale: 70 (0x0046; byte little-endian 46 00)
+  Spiegazione   : soglie di bilanciamento, avvio, arresto (°C)
+  Lettura ASCII : @E0023RB02!!\r
+  Scrittura     : @E0023WB024600!!\r   (esempio con valore attuale; sostituire 4600 con il nuovo valore little-endian a 2 byte)
+
+0x0025  T.Start  [u16, 2 byte]
+  Valore attuale: 60 (0x003C; byte little-endian 3C 00)
+  Spiegazione   : soglie di bilanciamento, avvio, arresto (°C)
+  Lettura ASCII : @E0025RB02!!\r
+  Scrittura     : @E0025WB023C00!!\r   (esempio con valore attuale; sostituire 3C00 con il nuovo valore little-endian a 2 byte)
+
+0x0027  T.Stop  [u16, 2 byte]
+  Valore attuale: 320 (0x0140; byte little-endian 40 01)
+  Spiegazione   : soglie di bilanciamento, avvio, arresto (°C)
+  Lettura ASCII : @E0027RB02!!\r
+  Scrittura     : @E0027WB024001!!\r   (esempio con valore attuale; sostituire 4001 con il nuovo valore little-endian a 2 byte)
+
+0x00E2  T.max E.  [u16, 2 byte]
+  Valore attuale: 3000 (0x0BB8; byte little-endian B8 0B)
+  Spiegazione   : limite massimo
+  Lettura ASCII : @E00E2RB02!!\r
+  Scrittura     : @E00E2WB02B80B!!\r   (esempio con valore attuale; sostituire B80B con il nuovo valore little-endian a 2 byte)
+
+0x0154  WARMUP TIME  [u8, 1 byte]
+  Valore attuale: 10 (0x0A)
+  Spiegazione   : durata riscaldamento iniziale (min)
+  Lettura ASCII : @E0154RB01!!\r
+  Scrittura     : @E0154WB010A!!\r   (esempio con valore attuale; sostituire 0A con il nuovo valore esadecimale)
+
+0x0155  TIME UP POWER  [u8, 1 byte]
+  Valore attuale: 30 (0x1E)
+  Spiegazione   : tempi di salita/discesa potenza (s)
+  Lettura ASCII : @E0155RB01!!\r
+  Scrittura     : @E0155WB011E!!\r   (esempio con valore attuale; sostituire 1E con il nuovo valore esadecimale)
+
+0x0156  TIME DN POWER  [u8, 1 byte]
+  Valore attuale: 30 (0x1E)
+  Spiegazione   : tempi di salita/discesa potenza (s)
+  Lettura ASCII : @E0156RB01!!\r
+  Scrittura     : @E0156WB011E!!\r   (esempio con valore attuale; sostituire 1E con il nuovo valore esadecimale)
+
+0x014A  TIMEOUT ECO  [u8, 1 byte]
+  Valore attuale: 30 (0x1E)
+  Spiegazione   : timeout funzione ECO (s)
+  Lettura ASCII : @E014ARB01!!\r
+  Scrittura     : @E014AWB011E!!\r   (esempio con valore attuale; sostituire 1E con il nuovo valore esadecimale)
+
+0x014B  Time Fan OFF  [u16, 2 byte]
+  Valore attuale: 900 (0x0384; byte little-endian 84 03)
+  Spiegazione   : post-ventilazione allo spegnimento (s)
+  Lettura ASCII : @E014BRB02!!\r
+  Scrittura     : @E014BWB028403!!\r   (esempio con valore attuale; sostituire 8403 con il nuovo valore little-endian a 2 byte)
+
+0x0141  START PUMP  [u16, 2 byte]
+  Valore attuale: 400 (0x0190; byte little-endian 90 01)
+  Spiegazione   : consenso circolatore (×10 °C)
+  Lettura ASCII : @E0141RB02!!\r
+  Scrittura     : @E0141WB029001!!\r   (esempio con valore attuale; sostituire 9001 con il nuovo valore little-endian a 2 byte)
+
+0x0143  STOP PUMP  [u16, 2 byte]
+  Valore attuale: 380 (0x017C; byte little-endian 7C 01)
+  Spiegazione   : consenso circolatore (×10 °C)
+  Lettura ASCII : @E0143RB02!!\r
+  Scrittura     : @E0143WB027C01!!\r   (esempio con valore attuale; sostituire 7C01 con il nuovo valore little-endian a 2 byte)
+
+0x0150  LOAD 2C T.MAX  [u16, 2 byte]
+  Valore attuale: 850 (0x0352; byte little-endian 52 03)
+  Spiegazione   : caricamento coclea 2 (×10 °C / s)
+  Lettura ASCII : @E0150RB02!!\r
+  Scrittura     : @E0150WB025203!!\r   (esempio con valore attuale; sostituire 5203 con il nuovo valore little-endian a 2 byte)
+
+0x0152  LOAD 2C TIME  [u16, 2 byte]
+  Valore attuale: 60 (0x003C; byte little-endian 3C 00)
+  Spiegazione   : caricamento coclea 2 (×10 °C / s)
+  Lettura ASCII : @E0152RB02!!\r
+  Scrittura     : @E0152WB023C00!!\r   (esempio con valore attuale; sostituire 3C00 con il nuovo valore little-endian a 2 byte)
+
+0x0157  COCLEA 2 WORK  [u8, 1 byte]
+  Valore attuale: 100 (0x64)
+  Spiegazione   : lavoro coclea 2 (%)
+  Lettura ASCII : @E0157RB01!!\r
+  Scrittura     : @E0157WB0164!!\r   (esempio con valore attuale; sostituire 64 con il nuovo valore esadecimale)
+
+0x0160  Corrente Min  [u16, 2 byte]
+  Valore attuale: 50 (0x0032; byte little-endian 32 00)
+  Spiegazione   : protezione motoriduttore coclea
+  Lettura ASCII : @E0160RB02!!\r
+  Scrittura     : @E0160WB023200!!\r   (esempio con valore attuale; sostituire 3200 con il nuovo valore little-endian a 2 byte)
+
+0x0162  Corrente Max  [u16, 2 byte]
+  Valore attuale: 400 (0x0190; byte little-endian 90 01)
+  Spiegazione   : protezione motoriduttore coclea
+  Lettura ASCII : @E0162RB02!!\r
+  Scrittura     : @E0162WB029001!!\r   (esempio con valore attuale; sostituire 9001 con il nuovo valore little-endian a 2 byte)
+
+0x0165  Brake Time  [u8, 1 byte]
+  Valore attuale: 13 (0x0D)
+  Spiegazione   : freno coclea (Calgary)
+  Lettura ASCII : @E0165RB01!!\r
+  Scrittura     : @E0165WB010D!!\r   (esempio con valore attuale; sostituire 0D con il nuovo valore esadecimale)
+
+0x012F  Door open / T.MAX H2O (90)  [u8, 1 byte]
+  Valore attuale: 90 (0x5A)
+  Spiegazione   : 90: Door open 90 % oppure T.MAX H2O 90 °C (da verificare)
+  Lettura ASCII : @E012FRB01!!\r
+  Scrittura     : @E012FWB015A!!\r   (esempio con valore attuale; sostituire 5A con il nuovo valore esadecimale)
+
+0x0133  Load Pel (s)  [u8, 1 byte]
+  Valore attuale: 45 (0x2D)
+  Spiegazione   : carico pellet in accensione (45 s)
+  Lettura ASCII : @E0133RB01!!\r
+  Scrittura     : @E0133WB012D!!\r   (esempio con valore attuale; sostituire 2D con il nuovo valore esadecimale)
+
+0x0135  AC Final Wash (s)  [u8, 1 byte]
+  Valore attuale: 60 (0x3C)
+  Spiegazione   : lavaggio finale accensione (60 s)
+  Lettura ASCII : @E0135RB01!!\r
+  Scrittura     : @E0135WB013C!!\r   (esempio con valore attuale; sostituire 3C con il nuovo valore esadecimale)
+
+0x0138  Clock CLR / Time Go C1  [u8, 1 byte]
+  Valore attuale: 15 (0x0F)
+  Spiegazione   : 15 (da verificare: Clock CLR Time 15 h / Time Go C1)
+  Lettura ASCII : @E0138RB01!!\r
+  Scrittura     : @E0138WB010F!!\r   (esempio con valore attuale; sostituire 0F con il nuovo valore esadecimale)
+
+0x0145  CO CLIMA DELTA (°C)  [u8, 1 byte]
+  Valore attuale: 2 (0x02)
+  Spiegazione   : delta clima (2 °C)
+  Lettura ASCII : @E0145RB01!!\r
+  Scrittura     : @E0145WB0102!!\r   (esempio con valore attuale; sostituire 02 con il nuovo valore esadecimale)
+
+0x0146  Param 0x0146  [u8, 1 byte]
+  Valore attuale: 100 (0x64)
+  Spiegazione   : 100 (da identificare: cambia 100↔90)
+  Lettura ASCII : @E0146RB01!!\r
+  Scrittura     : @E0146WB0164!!\r   (esempio con valore attuale; sostituire 64 con il nuovo valore esadecimale)
+
+0x0148  Param 0x0148  [u8, 1 byte]
+  Valore attuale: 0 (0x00)
+  Spiegazione   : 0 (da identificare: cambia 0→10→20)
+  Lettura ASCII : @E0148RB01!!\r
+  Scrittura     : @E0148WB0100!!\r   (esempio con valore attuale; sostituire 00 con il nuovo valore esadecimale)
+
+0x014D  STOP ECO.T.  [u8, 1 byte]
+  Valore attuale: 0 (0x00)
+  Spiegazione   : flag: 0 = OFF, 1 = ON (STOP ECO.T. era OFF)
+  Lettura ASCII : @E014DRB01!!\r
+  Scrittura     : @E014DWB0100!!\r   (esempio con valore attuale; sostituire 00 con il nuovo valore esadecimale)
+
+0x014E  BUZZER  [u8, 1 byte]
+  Valore attuale: 1 (0x01)
+  Spiegazione   : flag: 1 = ON, 0 = OFF
+  Lettura ASCII : @E014ERB01!!\r
+  Scrittura     : @E014EWB0101!!\r   (esempio con valore attuale; sostituire 01 con il nuovo valore esadecimale)
+
+0x014F  Flag 0x014F  [u8, 1 byte]
+  Valore attuale: 1 (0x01)
+  Spiegazione   : flag ON (Comfort clima / RGS.RIVA? da verificare)
+  Lettura ASCII : @E014FRB01!!\r
+  Scrittura     : @E014FWB0101!!\r   (esempio con valore attuale; sostituire 01 con il nuovo valore esadecimale)
+
+0x0137  Riserva pellet  [u8, 1 byte]
+  Valore attuale: 91 (0x5B)
+  Spiegazione   : contabile scheda (kg)
+  Lettura ASCII : @E0137RB01!!\r
+  Scrittura     : @E0137WB015B!!\r   (esempio con valore attuale; sostituire 5B con il nuovo valore esadecimale)
+
+0x00E4  Serv.UTE  [u16, 2 byte]
+  Valore attuale: 1000 (0x03E8; byte little-endian E8 03)
+  Spiegazione   : servizio utente (kg)
+  Lettura ASCII : @E00E4RB02!!\r
+  Scrittura     : @E00E4WB02E803!!\r   (esempio con valore attuale; sostituire E803 con il nuovo valore little-endian a 2 byte)
+
+0x016A  Termostato esterno  [u8, 1 byte]
+  Valore attuale: 0 (0x00)
+  Spiegazione   : termostato esterno disattivato → serve per l'ON seriale (1=abilitato)
+  Lettura ASCII : @E016ARB01!!\r
+  Scrittura     : @E016AWB0100!!\r   (esempio con valore attuale; sostituire 00 con il nuovo valore esadecimale)
+
+==============================================================================
+ALTRI PARAMETRI
+==============================================================================
+
+0x0168  temp C2 (°C)  [u16, 2 byte]
+  Valore attuale: 336 (0x0150; byte little-endian 50 01)
+  Spiegazione   : temperatura C2 in decimi di °C (valore 336 = 33,6 °C)
+  Lettura ASCII : @E0168RB02!!\r
+  Scrittura     : @E0168WB025001!!\r   (esempio con valore attuale; sostituire 5001 con il nuovo valore little-endian a 2 byte)
+
+------------------------------------------------------------------------------
+Totale parametri elencati: 105
+Riferimenti: docs/protocollo-omnicard.md, docs/mappa-eeprom.md, docs/lettura-e-scrittura.md
+------------------------------------------------------------------------------

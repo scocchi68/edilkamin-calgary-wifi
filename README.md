@@ -154,6 +154,7 @@ In [`nas/`](nas/) con guida [`nas/README.md`](nas/README.md):
 | [`docs/collegamento-seriale-esp32.md`](docs/collegamento-seriale-esp32.md) | Schema elettrico e collegamento seriale TTL |
 | [`docs/protocollo-omnicard.md`](docs/protocollo-omnicard.md) | Protocollo, frame, tipi di memoria, CRC |
 | [`docs/mappa-eeprom.md`](docs/mappa-eeprom.md) | Mappa EEPROM/RAM e parametri decifrati |
+| [`docs/elenco-parametri-omnicard.txt`](docs/elenco-parametri-omnicard.txt) | Elenco completo dei 105 parametri con valori attuali, spiegazioni e comandi ASCII di lettura/scrittura |
 | [`docs/parametri-calgary.md`](docs/parametri-calgary.md) | Menu service, parametri, letture dal pannello |
 | [`docs/lettura-e-scrittura.md`](docs/lettura-e-scrittura.md) | Come scrivere in sicurezza (backup, limiti, verifica) |
 | [`docs/ridurre-consumi.md`](docs/ridurre-consumi.md) | Metodo e numeri per il consumo pellet |
