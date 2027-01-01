@@ -86,6 +86,17 @@ edilkamin-calgary-wifi/
 └── README.md
 ```
 
+## Immagini dei risultati
+
+**Dashboard sul NAS — spaccato animato della caldaia (dati reali, caldaia accesa in P1)**
+![Dashboard Caldaia sul NAS con spaccato animato](docs/img/dashboard-nas.png)
+
+**Pagina tablet in Home Assistant (`/local/caldaia/index.html?embed=1`) — spaccato + Cronotermostati ECHO BUS + Storico mandata**
+![Pagina tablet Caldaia in Home Assistant](docs/img/dashboard-tablet.png)
+
+**Scheda Parametri — tabella EEPROM con flag di scrittura e modifica inline**
+![Scheda Parametri EEPROM](docs/img/parametri.png)
+
 ## Firmware ESP32-S3
 
 | Firmware | Funzione |
