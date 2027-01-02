@@ -143,7 +143,10 @@ def main():
 
     h = read_block("E", 0, 0x20)
     if h and len(h) >= 0x18:
-        put(vals, "flag_on", str(h[0x0E]), 0, 1)
+        # 0x000E puo' valere 1 o 2 quando la caldaia e' accesa: normalizza a 0/1
+        raw_flag = h[0x0E]
+        put(vals, "flag_on", "1" if raw_flag else "0", 0, 1)
+        vals["flag_raw"] = str(raw_flag)
         put(vals, "flag_16", str(h[0x16]), 0, 255)
         # 0x0016 = modalita' di lavoro: 0 = Modula Potenze (set acqua), 1 = ClimaComfort
         if "flag_16" in vals:
@@ -321,6 +324,7 @@ def main():
         "time_go_p4": ("Time Go P4", "mdi:timer-outline", None, None),
         "time_go_p5": ("Time Go P5", "mdi:timer-outline", None, None),
         "flag_on": ("Flag ON", "mdi:flag", None, None),
+        "flag_raw": ("Flag 0x0E grezzo", "mdi:flag", None, None),
         "flag_16": ("Flag 0x16 (modo: 1=ClimaComfort)", "mdi:flag", None, None),
         "modo": ("Modalit\u00e0 caldaia", "mdi:fire-circle", None, None),
         "ora": ("Orologio scheda", "mdi:clock-outline", None, None),

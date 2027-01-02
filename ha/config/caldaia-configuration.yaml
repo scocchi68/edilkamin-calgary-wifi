@@ -163,8 +163,13 @@ template:
   - sensor:
       - name: "Stato Caldaia"
         unique_id: stato_caldaia
-        state: "{{ 'ON' if is_state('switch.caldaia_seriale', 'on') else 'OFF' }}"
-        availability: "{{ has_value('switch.caldaia_seriale') }}"
+        state: >-
+          {% if has_value('sensor.calgary_flag_on') %}
+            {{ 'ON' if states('sensor.calgary_flag_on') == '1' else 'OFF' }}
+          {% else %}
+            {{ 'ON' if is_state('switch.caldaia_seriale', 'on') else 'OFF' }}
+          {% endif %}
+        availability: "{{ has_value('sensor.calgary_flag_on') or has_value('switch.caldaia_seriale') }}"
         icon: mdi:radiator
   - switch:
       - name: "Caldaia seriale"

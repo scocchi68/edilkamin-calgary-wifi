@@ -108,3 +108,31 @@
   actions:
   - action: shell_command.caldaia_tablet_snap
   mode: single
+
+- id: caldaia_sync_stato_reale
+  alias: Caldaia - allinea stato HA allo stato reale scheda
+  description: 'Se la scheda risulta accesa (flag_on=1) ma lo switch HA e'' off (es. accensione dal pannello/telecomando), riallinea lo switch e disattiva la forzatura; se la scheda si spegne da sola, aggiorna lo switch.'
+  triggers:
+  - trigger: state
+    entity_id: sensor.calgary_flag_on
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: "{{ is_state('sensor.calgary_flag_on', '1') and is_state('switch.caldaia_seriale', 'off') }}"
+      sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.caldaia_seriale_stato
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.caldaia_forzatura_off
+    - conditions:
+      - condition: template
+        value_template: "{{ is_state('sensor.calgary_flag_on', '0') and is_state('switch.caldaia_seriale', 'on') }}"
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.caldaia_seriale_stato
+  mode: single
