@@ -75,9 +75,11 @@
     - condition: template
       value_template: "{{ tutti_off and is_state('switch.caldaia_seriale', 'on') and da_quanto >= min_on and (tutti_off_da >= grazia_off or tm_attuale >= tm_sicurezza) }}"
     then:
-    - action: switch.turn_off
+    - action: rest_command.caldaia_off
+    - delay: "00:00:00.5"
+    - action: input_boolean.turn_off
       target:
-        entity_id: switch.caldaia_seriale
+        entity_id: input_boolean.caldaia_seriale_stato
   mode: single
 
 - id: caldaia_warmup_reset

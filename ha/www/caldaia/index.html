@@ -1155,7 +1155,32 @@ function powerColor(rgb, p) {
 }
 
 function setDur(sel, sec) {
-  document.querySelectorAll(sel).forEach(el => { el.style.animationDuration = sec.toFixed(2) + 's'; });
+  // Non cambia animationDuration a runtime (causa salti avanti/indietro della fase):
+  // usa playbackRate cosi' la velocita' cambia senza azzerare/riavvolgere l'animazione.
+  var ms = Math.max(120, sec * 1000);
+  document.querySelectorAll(sel).forEach(el => {
+    var cs = getComputedStyle(el);
+    if (!cs.animationName || cs.animationName === 'none') return;
+    if (!el._baseDurMs) {
+      var d = cs.animationDuration;
+      if (!d) return;
+      var base = parseFloat(d) * (d.indexOf('ms') >= 0 ? 1 : 1000);
+      if (!(base > 0)) return;
+      el._baseDurMs = base;
+    }
+    if (el.getAnimations) {
+      var anims = el.getAnimations();
+      if (anims && anims.length) {
+        var rate = el._baseDurMs / ms;
+        for (var i = 0; i < anims.length; i++) {
+          if (Math.abs(anims[i].playbackRate - rate) > 0.001) anims[i].playbackRate = rate;
+        }
+        if (el.style.animationDuration) el.style.animationDuration = '';
+        return;
+      }
+    }
+    el.style.animationDuration = sec.toFixed(2) + 's';
+  });
 }
 
 function buildSections() {
