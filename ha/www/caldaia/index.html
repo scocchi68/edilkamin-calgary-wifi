@@ -1620,6 +1620,18 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 updateForza();
 setInterval(updateForza, 10000);
+
+/* ---- ricarica periodica con cache-bust: evita pagine/JS vecchi in cache (HA /local cache 31 gg) ---- */
+function cacheBustReload() {
+  try {
+    var u = new URL(location.href);
+    u.searchParams.set('v', String(Date.now()));
+    location.replace(u.toString());
+  } catch (e) {
+    try { location.reload(); } catch (e2) {}
+  }
+}
+setTimeout(cacheBustReload, 30 * 60 * 1000);
 </script>
 </body>
 </html>
